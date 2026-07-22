@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            发票信息
+            <div class="layui-btn-group layuiadmin-btn-group">
+                <a id="bnt-bill" class="layui-btn layui-btn-xs layui-btn-normal">编辑</a>&nbsp;
+                <a id="bnt-sc-bill" class="layui-btn layui-btn-xs">三川发票信息</a>&nbsp;
+                <a id="bnt-del-bill" class="layui-btn layui-btn-danger layui-btn-xs">删除</a>&nbsp;
+            </div>
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form" id="bill-form" lay-filter="bill-form">
+                <div class="layui-form-item" style="margin-bottom: 0px">
+                    <div class="layui-inline">
+                        <input type="text" hidden id="id" name="id">
+                        <label class="layui-form-label">抬头类型:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="billType" name="billType"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">开户银行:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="billBankName" name="billBankName" lay-verify="required"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">银行账户:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="billBankNo" name="billBankNo"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item" style="margin-bottom: 0px">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">税号:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="billNo" name="billNo"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">税率:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="billRate" name="billRate"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item" style="margin-bottom: 0px">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">名称:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="company" name="company" lay-verify="required"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">地址:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="companyAddr" name="companyAddr"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">电话:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="companyTelephone" name="companyTelephone"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="layui-card">
+        <div class="layui-card-header">
+            发票邮寄信息
+            <div class="layui-btn-group layuiadmin-btn-group">
+                <a id="bnt-bill-postal" class="layui-btn layui-btn-xs layui-btn-normal">编辑</a>&nbsp;
+                <a id="bnt-sc-postal" class="layui-btn layui-btn-xs">三川发票邮寄信息</a>&nbsp;
+            </div>
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form" id="bill-send-form" lay-filter="bill-send-form">
+                <div class="layui-form-item" style="margin-bottom: 0px">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">联系人:</label>
+                        <div class="layui-inline">
+                            <input type="text" id="contact" name="contact" lay-verify="required"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">联系电话:</label>
+                        <div class="layui-inline">
+                            <input type="text" name="telephone"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item" style="margin-bottom: 0px">
+                    <div class="layui-inline">
+                        <label class="layui-form-label">邮政编码:</label>
+                        <div class="layui-inline">
+                            <input type="text" name="postalCode" lay-verify="required"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                    <div class="layui-inline">
+                        <label class="layui-form-label">邮寄地址:</label>
+                        <div class="layui-inline">
+                            <input type="text" name="postalAddr"
+                                   autocomplete="off" style="border:none" class="layui-input" disabled>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <form class="layui-form" id="bill-edit-form" lay-filter="bill-edit-form" style="display: none;">
+        <div class="layui-form-item" style="margin-bottom: 0px">
+            <div class="layui-inline">
+                <label class="layui-form-label"><span style="color: red">*</span>发票类型</label>
+                <div class="layui-inline" style="width: 187px">
+                    <input type="text" hidden name="id">
+                    <select name="billType" lay-filter="billType" id="billTypeId">
+                        <option value="个人">个人</option>
+                        <option value="企业">企业</option>
+                    </select>
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">开户银行</label>
+                <div class="layui-inline">
+                    <input type="text" name="billBankName"
+                           autocomplete="off" class="layui-input" id="billBankNoId">
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">银行账户</label>
+                <div class="layui-inline">
+                    <input type="text" name="billBankNo"
+                           autocomplete="off" class="layui-input" id="billBankNameId">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item" style="margin-bottom: 0px">
+            <div class="layui-inline">
+                <label class="layui-form-label"><span style="color: red">*</span>税号</label>
+                <div class="layui-inline">
+                    <input type="text" name="billNo" lay-verify="required"
+                           autocomplete="off" class="layui-input" id="billNoId">
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">税率</label>
+                <div class="layui-inline">
+                    <input type="text" name="billRate" id="billRateId"
+                           autocomplete="off" class="layui-input">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item" style="margin-bottom: 0px">
+            <div class="layui-inline">
+                <label class="layui-form-label"><span style="color: red">*</span>名称</label>
+                <div class="layui-inline">
+                    <input type="text" name="company" lay-verify="required"
+                           autocomplete="off" class="layui-input" id="companyId">
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">地址</label>
+                <div class="layui-inline">
+                    <input type="text" name="companyAddr"
+                           autocomplete="off" class="layui-input" id="companyAddrId">
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">电话</label>
+                <div class="layui-inline">
+                    <input type="text" name="companyTelephone"
+                           autocomplete="off" class="layui-input" id="companyTelephoneId">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item layui-hide">
+            <input type="button" lay-submit lay-filter="bill-edit-submit" id="bill-edit-submit" value="确认">
+        </div>
+    </form>
+    <form class="layui-form" id="postal-edit-form" lay-filter="postal-edit-form" style="display: none;">
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label">联系人</label>
+                <div class="layui-inline">
+                    <input type="text" hidden name="id">
+                    <input type="text" name="contact" lay-verify="required" id="contactId"
+                           autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">联系电话</label>
+                <div class="layui-inline">
+                    <input type="text" name="telephone" lay-verify="required" id="telephoneId"
+                           autocomplete="off" class="layui-input">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-inline">
+                <label class="layui-form-label">邮政编码</label>
+                <div class="layui-inline">
+                    <input type="text" name="postalCode" lay-verify="required" id="postalCodeId"
+                           autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-inline">
+                <label class="layui-form-label">邮寄地址</label>
+                <div class="layui-inline">
+                    <input type="text" name="postalAddr" lay-verify="required" id="postalAddrId"
+                           autocomplete="off" class="layui-input">
+                </div>
+            </div>
+        </div>
+        <div class="layui-form-item layui-hide">
+            <input type="button" lay-submit lay-filter="postal-edit-submit" id="postal-edit-submit" value="确认">
+        </div>
+    </form>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/admin/js/finance_bill_info.js}"></script>
+</body>
+</html>
+
+

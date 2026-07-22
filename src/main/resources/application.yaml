@@ -1,0 +1,120 @@
+config: #自定义平台配置
+  platform:
+    title: 创视云
+    yitouTitle: 创视同城易投
+    version: v1.0.3
+    url: http://www.ifacebox.com
+    copyright: © 2023 北京三川创视科技有限公司 版权所有
+  wxpay:
+    moticeUrl: http://3495f3881k.wicp.vip/
+  file:
+    rootPath: D:/Web/
+    poiPath: excel/
+    reportPath: report/
+    #资质路径
+    qualificationPath: qualification/
+    adsPath: ads/
+    photoPath: photo/
+    #cms图片路径
+    cmsPath: cmsPath/
+    suffixUrl: http://192.168.8.181:8099/
+  oss:
+    endpoint: http://oss-cn-beijing.aliyuncs.com #外网 oss-cn-beijing.aliyuncs.com 内网 http://oss-cn-beijing-internal.aliyuncs.com
+    accessKeyId: ${ALIYUN_OSS_ACCESS_KEY_ID}
+    accessKeySecret: ${ALIYUN_OSS_ACCESS_KEY_SECRET}
+    ossAdsPath: ads-list
+    ossDownPath: oss-cn-beijing.aliyuncs.com
+  onLineAds:
+    noticeUrl: http://127.0.0.1:8099/ #上报域名
+    expirationTime: 30  #上报过期时间(分钟)
+server:
+  port: 18099
+  servlet:
+    context-path:
+  tomcat:
+    uri-encoding: UTF-8
+    max-http-header-size: 8096
+  ssl:
+    enabled: false #是否启用https
+    key-store: classpath:keystore.jks #证书文件
+    key-store-password: ${KEYSTORE_PASSWORD} #证书密码
+spring:
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  datasource:
+    url: jdbc:mysql://121.28.146.202:3306/adx_ys?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=UTC
+    username: root
+    password: ${DB_PASSWORD}
+    #url: jdbc:mysql://rm-2zeqcxwxedz75beviro.mysql.rds.aliyuncs.com:3306/adx_trade?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=UTC
+    #username: sanctum
+    #password: sanctum@000888
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    initialization-mode: never #always-始终执行初始化 embedded-初始化内存数据库 never-不执行初始化
+    schema: classpath:schema-all.sql #创建表
+    data: classpath:data-all.sql #添加数据
+  mvc:
+    async:
+      request-timeout: 20000
+    static-path-pattern: /**
+  resources:
+    static-locations: classpath:/META-INF/resources/,classpath:/resources/, classpath:/static/,classpath:/public/
+    chain:
+      strategy:
+        content: #使用MD5作为静态资源的版本号
+          enabled: true
+          paths: /views/**
+  thymeleaf:
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+    servlet:
+      content-type: text/html
+  session:
+    timeout: 1800
+    store-type: redis #使用Redis保存Session在分布式集群中使用
+  redis:
+    database: 3
+    host: 127.0.0.1
+    #host: r-2zehtwotsitj3bn1mmpd.redis.rds.aliyuncs.com
+    port: 6379
+    password: ${REDIS_PASSWORD}
+    timeout: 6000
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        max-wait: -1ms
+        min-idle: 0
+    jedis:
+      pool:
+        max-idle: 2000    #最大空闲数
+        max-active: -1 #最大连接数
+        min-idle: 1000    #最小空闲数
+    #redisson:
+      #file: classpath:redisson.yaml
+  jackson:
+    default-property-inclusion: non_null
+  main:
+    allow-bean-definition-overriding : true
+
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+sms.accessKeyId: ${ALIYUN_SMS_ACCESS_KEY_ID}
+sms.accessKeySecret: ${ALIYUN_SMS_ACCESS_KEY_SECRET}
+sms.signName: 三川科技
+sms.templateCode: SMS_240396594
+
+
+
+logging:
+  level:
+    com.ifacebox.web: debug
+  file:
+    path: /
+    name: logs/resource-integration.log

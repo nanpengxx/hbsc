@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.ico"/>
+    <link rel="stylesheet" href="../../layui-admin/layui/css/layui.css" media="all">
+    <link rel="stylesheet" href="../../layui-admin/style/admin.css" media="all">
+    <link rel="stylesheet" href="../../layui-admin/style/template.css" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header layui-elip">
+            <script type="text/html" template>
+                <img src="img/{{ id }}.jpg" class="layui-nav-img" lay-tips="{{ item.姓名 }} {{ item.性别 }} {{ item.身份证号码 }}（电话:{{ item.电话 }}）">
+                {{ item.姓名 }} {{ item.性别 }} {{ item.身份证号码 }}（电话:{{ item.电话 }}）
+            </script>
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <div class="layui-col-md3 layui-col-sm6">
+                    <ul class="layui-timeline">
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">核实状态</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.核实状态 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">疫情人员分类</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.疫情人员分类 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">持有健康吗情况</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.持有健康吗情况 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">责任单位公安机关机构代码</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.责任单位公安机关机构代码 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">户籍地所在区县</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.户籍地所在区县 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">户籍地址详址</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.户籍地址详址 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="layui-col-md3 layui-col-sm6">
+                    <ul class="layui-timeline">
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">城镇交通工具</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.城镇交通工具 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">次/厢</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.次厢 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">座位</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.座位 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">区间</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.区间 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">时间</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.时间 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">入住旅店</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.入住旅店 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">落脚地</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.落脚地 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="layui-col-md3 layui-col-sm6">
+                    <ul class="layui-timeline">
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">登记时间</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.登记时间 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">人员状态</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.人员状态 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">症状</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.症状 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">已采取措施</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.已采取措施 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">人员备注</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.人员备注 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">备注</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.备注 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="layui-col-md3 layui-col-sm6">
+                    <ul class="layui-timeline">
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">核实单位公安机关机构代码</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.核实单位公安机关机构代码 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">核实人公安机关警员代码</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.核实人公安机关警员代码 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">核实时间</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.核实时间 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">行程情况</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.行程情况 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">核实落脚地</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.核实落脚地 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">离鄂赴冀原因</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.离鄂赴冀原因 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="layui-timeline-item">
+                            <i class="layui-icon layui-timeline-axis">&#xe63f;</i>
+                            <div class="layui-timeline-content layui-text">
+                                <h3 class="layui-timeline-title">是否武汉流出</h3>
+                                <p>
+                                    <script type="text/html" template>{{ item.是否武汉流出 }}&nbsp;</script>
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="../../layui-admin/layui/layui.js"></script>
+<script src="js/cdc.data.js"></script>
+<script>
+    const id = parseInt(getUrlParam('id')) || 0
+    const item = cdc.data[id] || cdc.data[0];
+
+    function getUrlParam(name) {
+        const reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)");
+        const res = window.location.search.substr(1).match(reg);
+        return res != null ? unescape(res[2]) : null;
+    }
+</script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index'], function () {
+    });
+</script>
+</body>
+</html>

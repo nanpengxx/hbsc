@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <style>
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            全时全景
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">标题</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_filename" class="layui-input" placeholder="文件名称">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-inline">
+                        <select id="s_status" lay-filter="s_status">
+                            <option value="" selected>请选择</option>
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="cms-screen-table" lay-filter="cms-screen-table"></table>
+            <script type="text/html" id="cms-screen-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-tips="图标图片的分别率为:128*128;<br/
+                    >背景图片分别率为:400*189"
+                            lay-event="add-toolbar">
+                        <i class="layui-icon">&#xe61f;</i>添加
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="cms-screen-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit-tool">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del-tool">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+
+<!-- 表单编辑 -->
+<form class="layui-form" id="cms-screen-form" lay-filter="cms-screen-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>标题</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <input type="text" id="name" name="name" lay-verify="required" placeholder="请输入标题"
+                   autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">描述</label>
+        <div class="layui-input-block">
+            <textarea placeholder="请输入描述内容" class="layui-textarea" name="description" lay-verify="required"></textarea>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"></span>图标地址</label>
+        <div class="layui-input-block">
+            <input type="text" id="iconUrl" name="iconUrl" placeholder="请输入图标地址"
+                   lay-verify="required" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"></span>图片地址</label>
+        <div class="layui-input-block">
+            <input type="text" id="fileUrl" name="fileUrl" placeholder="请输入图片地址"
+                   lay-verify="required" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"></span>序号</label>
+        <div class="layui-input-block">
+            <input type="text" id="orderId" name="orderId" lay-verify="number" placeholder="请输入序号"
+                   autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">状态</label>
+        <div class="layui-input-block">
+            <select name="status" lay-filter="status" lay-verify="required">
+                <option value="0" selected>停用</option>
+                <option value="1">启用</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="cms-screen-submit" id="cms-screen-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/ad/js/showImg.js}"></script>
+<script th:src="@{/views/cms/js/cms_screen.js}"></script>
+</body>
+</html>
+
+

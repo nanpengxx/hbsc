@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart>
+<div style = "display: none">
+    <input type="text" id = "appId" th:value="${wxpay.appId}">
+    <input type="text" id = "timeStamp" th:value="${wxpay.timeStamp}">
+    <input type="text" id = "nonceStr" th:value="${wxpay.nonceStr}">
+    <input type="text" id = "package" th:value="${wxpay.package}">
+    <input type="text" id = "signType" th:value="${wxpay.signType}">
+    <input type="text" id = "paySign" th:value="${wxpay.paySign}">
+</div>
+<div class="weui-msg">
+    <div class="weui-msg__icon-area"><i class="weui-icon-success weui-icon_msg"></i></div>
+    <div class="weui-msg__text-area">
+        <h2 class="weui-msg__title">正在支付</h2>
+    </div>
+    <div class="weui-msg__opr-area">
+        <p class="weui-btn-area">
+            <a href="money.html" class="weui-btn weui-btn_primary">返回钱包</a>
+        </p>
+    </div>
+    <div class="weui-msg__extra-area">
+        <div class="weui-footer">
+            <p class="weui-footer__links">
+                <a href="javascript:void(0);" class="weui-footer__link">河北三川科技有限公司 版权所有</a>
+            </p>
+            <p class="weui-footer__text">Copyright &copy; 2004-2022 hebsckj.com</p>
+        </div>
+    </div>
+</div>
+<script type="text/javascript" src="../../views/yitou/js/jquery-1.8.3.min.js"></script>
+<script>
+    function onBridgeReady(){
+        WeixinJSBridge.invoke(
+            'getBrandWCPayRequest', {
+                "appId" : $("#appId").val(),     //公众号名称，由商户传入
+                "timeStamp" : $("#timeStamp").val(),         //时间戳，自1970年以来的秒数
+                "nonceStr" : $("#nonceStr").val(), //随机串
+                "package" : $("#package").val(),
+                "signType" : $("#signType").val(),//微信签名方式：
+                "paySign" : $("#paySign").val() //微信签名,paySign 采用统一的微信支付 Sign 签名生成方法，注意这里 appId 也要参与签名，appId 与 config 中传入的 appId 一致，即最后参与签名的参数有appId, timeStamp, nonceStr, package, signType。
+            },
+            function(res) {
+                if(res.err_msg == "get_brand_wcpay_request:ok" ) {     // 使用以上方式判断前端返回,微信团队郑重提示：res.err_msg将在用户支付成功后返回    ok，但并不保证它绝对可靠。
+                    //alert('支付成功！');
+                } else {
+                    //alert('支付失败：' + res.err_msg);
+                }
+                //WeixinJSBridge.call('closeWindow');
+            }
+        );
+    }
+
+    if (typeof WeixinJSBridge == "undefined") {
+        if ( document.addEventListener ) {
+            document.addEventListener('WeixinJSBridgeReady', onBridgeReady, false);
+        } else if (document.attachEvent) {
+            document.attachEvent('WeixinJSBridgeReady', onBridgeReady);
+            document.attachEvent('onWeixinJSBridgeReady', onBridgeReady);
+        }
+    } else {
+        onBridgeReady();
+    }
+</script>
+</body>
+</html>

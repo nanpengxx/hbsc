@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart id = 'body' style="display: none">
+    <div class="weui-msg">
+    <div class="weui-msg__icon-area"><i class="weui-icon-warn weui-icon_msg"></i></div>
+    <div class="weui-msg__text-area">
+        <h2 class="weui-msg__title" th:text="${msg}"></h2>
+    </div>
+    <div class="weui-msg__opr-area">
+        <p class="weui-btn-area">
+            <a href="../login.html" class="weui-btn weui-btn_primary">返回登录</a>
+        </p>
+    </div>
+    <div class="weui-msg__extra-area">
+        <div class="weui-footer">
+            <p class="weui-footer__links">
+                <a class="weui-footer__link">河北三川科技有限公司 版权所有</a>
+            </p>
+            <p class="weui-footer__text">Copyright &copy; 2004-2022 hebsckj.com</p>
+        </div>
+    </div>
+</div>
+    <script type="text/javascript" th:inline="javascript">
+        if([[${status}]]){
+            location.href = '../index.html';
+        }else {
+            document.getElementById('body').style.display='block';
+        };
+    </script>
+</body>

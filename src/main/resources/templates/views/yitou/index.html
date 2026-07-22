@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/swiper.min.css}" media="all">
+</head>
+<body ontouchstart>
+<div class="weui-tab">
+    <div class="weui-tab__panel">
+        <div class="weui-tab">
+            <div class="weui-navbar">
+                <div class="swiper-container">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <div class="swiper-zoom-container"><img src="../../views/yitou/images/s1.jpg"></div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="swiper-zoom-container"><img src="../../views/yitou/images/s2.jpg"></div>
+                        </div>
+                    </div>
+                    <div class="swiper-pagination swiper-pagination-white"></div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                </div>
+            </div>
+            <div class="weui-tab__panel">
+                <div class="weui-tab">
+                    <div class="weui-navbar">
+                            <div class="weui-cell  weui-cell_select weui-cell_select-before">
+                                <div class="weui-cell__hd" id = 'city_par'>
+                                    <div class="weui-select" id = "city_select">
+                                        <span id = 'city-name'>定位中</span>
+                                        <input  class="weui-input" id = "province" name = "province" type="hidden" placeholder="省">
+                                        <input  class="weui-input" id = "city" name = "city" type="hidden" placeholder="市">
+                                        <input  class="weui-input" id = "county" name = "county" type="hidden" placeholder="区">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="weui-cell  weui-cell_select weui-cell_select-before" id = 'ad_type_div'>
+                                <div class="weui-cell__hd" >
+                                    <div class="weui-select" >
+                                        <input id="select1" class="weui-input" type="text" placeholder="投放形式" emptytips="投放形式不能为空" required >
+                                        <input id= "adsType" name="adsTypeId" type="hidden" class="weui-input" placeholder="选择投放形式" emptytips="投放形式不能为空" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="weui-cell">
+                                <div class="weui-cell__hd">
+                                   <input id = "poiName" class="weui-input" type="text" placeholder="点位名称">
+                                </div>
+                            </div>
+                    </div>
+                    <div class="weui-tab__panel" style="overflow:hidden">
+                        <div id="all-map" style="width: auto;height: 100%;">
+                        </div>
+                        <div class = "tf"><a id = 'tf_btn' class="toufang_but">立即投放</a><span id = "buy_num" class="weui-badge" style = "margin-top: -35px;margin-left: -20px;">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="weui-tabbar">
+        <a href="index.html" class="weui-tabbar__item weui-bar__item_on">
+            <img src="../../views/yitou/images/home2.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">首页</p>
+        </a>
+        <a href="material.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/sucai1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">素材</p>
+        </a>
+        <a href="order.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/order1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">订单</p>
+        </a>
+        <a href="mine.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/wode1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">我的</p>
+        </a>
+    </div>
+</div>
+<script type="text/javascript" src="../../views/yitou/js/zepto.min.js"></script>
+<script type="text/javascript" src="../../views/yitou/js/jquery-1.8.3.min.js"></script>
+<script type="text/javascript" src="../../views/yitou/js/weui.min.js"></script>
+<script type="text/javascript" src="../../views/yitou/js/area-data.js"></script>
+<script src="https://api.map.baidu.com/api?type=webgl&v=3.0&ak=A6GFie8YXxVMBj8CLx4AnjxCNGmZpHOb"></script>
+<script type="text/javascript" src="../../views/yitou/js/swiper.jquery.min.js"></script>
+<script type="text/javascript" src="../../views/yitou/js/main.js"></script>
+<script type="text/javascript" src="../../views/yitou/myjs/index.js"></script>
+</body>

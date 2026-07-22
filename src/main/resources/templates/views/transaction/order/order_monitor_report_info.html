@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, order--scalable=0">
+    <link rel="stylesheet" th:href="@{/city-picker/css/city-picker.css}" media="all">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<input id = "orderId" type="hidden" th:value="${orderInfo.orderId}"/>
+<input id = "startTime" type="hidden" th:value="${orderInfo.startTime}"/>
+<input id = "endTime" type="hidden" th:value="${orderInfo.endTime}"/>
+<div class="layui-fluid">
+    <div id = "card-root" class="layui-row layui-col-space15">
+        <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    <span class="layui-badge-dot layui-bg-orange"></span>投放点位
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p align="right" class="layuiadmin-big-font" id="poiCount">--</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    <span class="layui-badge-dot layui-bg-blue"></span>投放屏幕
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p align="right" class="layuiadmin-big-font" id="screenCount">--</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-sm6 layui-col-md4">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    <span class="layui-badge-dot layui-bg-cyan"></span>展现数量
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p align="right" class="layuiadmin-big-font" id="showNumber">--</p>
+                </div>
+            </div>
+        </div>
+<!--        <div class="layui-col-sm6 layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    <span class="layui-badge-dot layui-bg-green"></span>触达数量
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p align="right" class="layuiadmin-big-font" id="touchNumber">&#45;&#45;</p>
+                </div>
+            </div>
+        </div>-->
+        <!--开始-->
+        <!--接受-->
+    </div>
+    <div class="layui-card" style="margin-top: 15px">
+        <div class="layui-card-header">
+            <span th:text="'订单：' + ${orderInfo.orderName}"></span>
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">省市区</label>
+                    <div class="layui-input-inline" style="width:390px">
+                        <input type="text" autocomplete="on" class="layui-input" id="city-picker" name="city-picker" readonly="readonly" data-toggle="city-picker" placeholder="请选择">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery">
+                    <label class="layui-form-label">点位名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="poiName" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery">
+                    <label class="layui-form layui-form-label">场景&屏幕</label>
+                    <div class="layui-input-inline">
+                        <select id="industryId_query" lay-filter="industryId_query"></select>
+                    </div>
+                    <div class="layui-input-inline">
+                        <select id="sceneId_query" lay-filter="sceneId_query"></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" style="display: none">
+                    <label class="layui-form layui-form-label">媒体方</label>
+                    <div class="layui-input-inline">
+                        <select id="mediaId_query" lay-filter="mediaId_query"></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery">
+                    <label class="layui-form layui-form-label">监播日期</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="time" placeholder="yyyy-MM-dd">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                    <button id="query-report" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe67d;</i>导出
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="order--table" lay-filter="order--table"></table>
+            <script type="text/html" id="order--toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="reset-toolbar">
+                        <i class="layui-icon">&#xe674;</i>重置
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<form httpMethod="post" enctype="multipart/form-data" class="layui-form layui-from-pane" id="import_from" lay-filter="import_from" action="" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>监播日期：</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name = "orderId" style = "display: none" th:value="${orderInfo.orderId}"/>
+            <input type="text" class="layui-input" id="monitor_time" name = 'time' placeholder="yyyy-MM-dd">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>文件：</label>
+        <div class="layui-input-block">
+            <input type="file" id = "file" name="file" accept=".xlsx" class="layui-input layui-hide">
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-fluid layui-icon layui-icon-upload" onclick="document.getElementById('file').click();">上传文件</button>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="import-submit" id="import-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/city-picker/js/city-picker.data.js}"></script>
+<script th:src="@{/city-picker/js/city-picker.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script type="text/html" id="url-tpl">
+    {{# if(d.url){ }}
+    <img lay-event="show-img" height="100%" src="{{d.url}}">
+    {{# }else{ }}
+    <p></p>
+    {{# } }}
+</script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'table','laydate'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const layer = layui.layer;
+        const table = layui.table;
+        const util = layui.util;
+        const form = layui.form;
+        const laydate = layui.laydate;
+        const cityPicker = $("#city-picker").citypicker();
+        const fn = {
+            getValue:function (item) {
+                return $(item).val();
+            }
+            ,getQueryData:function(){
+                var data = {
+                    cityPicker:fn.getValue('#city-picker')
+                    ,poiName:fn.getValue('#poiName')
+                    ,industryId:fn.getValue('#industryId_query')
+                    ,sceneId:fn.getValue('#sceneId_query')
+                    ,mediaId:fn.getValue('#mediaId_query')
+                    ,orderId:fn.getValue('#orderId')
+                }
+                var time = fn.getValue('#time');
+                if(time){
+                    time = time.split(' ~ ');
+                    data.startTime = time[0];
+                    data.endTime = time[1];
+                }
+                return data;
+            }
+            ,query: function () {
+                tableRender.reload({
+                    where: fn.getQueryData()
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            ,downMonitorFile:function (data){
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/poi_monitor_down.json'
+                    , type: 'post'
+                    , data: data
+                    , success: function (data) {
+                        if (data.success){
+                            window.location.href=encodeURI("../../report/download.json?fileName="+data.message);
+                        }else{
+                            layer.msg(data.message);
+                        }
+                        layer.close(load);
+                    }
+                });
+            }
+            ,report:function (val){
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/poi/monitor/result_down.json?orderId='+fn.getValue('#orderId')
+                    , type: 'post'
+                    , data: val
+                    , success: function (data) {
+                        if (data.success){
+                            window.location.href=encodeURI("../../report/download.json?fileName="+data.message);
+                        }else{
+                            layer.msg(data.message);
+                        }
+                        layer.close(load);
+                    }
+                });
+            }
+            ,improtSave: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/poi_monitor_upload.json'
+                    , type: 'post'
+                    , data: data
+                    , cache : false
+                    , processData: false
+                    , contentType: false
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            ,importOpen:function (){
+                admin.popup({
+                    type: 1
+                    , title: '监播上传'
+                    , area: '100'
+                    , content: $('#import_from')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        form.on('submit(import-submit)', function (data) {
+                            fn.improtSave(new FormData(document.getElementById("import_from")),function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#import-submit').trigger('click');
+                    }
+                });
+            }
+            , media: function () {
+                admin.req({
+                    url: '../../resource/media/node.json'
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (data) {
+                        if (data.success) {
+                            $('#mediaId_query').empty().append(new Option('请选择', ''));
+                            layui.each(data.data, function (index, item) {
+                                $('#mediaId_query').append(new Option(item.mediaName, item.mediaId));
+                            });
+                            form.render("select");
+                        }
+                    }
+                });
+            }
+            ,industry: function () {
+                admin.req({
+                    url: '../../resource/industry/root.json'
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (data) {
+                        if (data.success) {
+                            $('#industry').empty().append(new Option('请选择', ''));
+                            $('#industryId_query').empty().append(new Option('请选择', ''));
+                            layui.each(data.data, function (index, item) {
+                                $('#industry').append(new Option(item.title, item.id));
+                                $('#industryId_query').append(new Option(item.title, item.id));
+                            });
+                            form.render("select");
+                        }
+                    }
+                });
+            }
+            ,scene:function (val,id){
+                if (val){
+                    admin.req({
+                        url: '../../resource/industry/scene.json?parentId='+val
+                        , dataType: 'json'
+                        , type: 'get'
+                        , success: function (data) {
+                            if (data.success) {
+                                $('#'+id).empty().append(new Option('请选择', ''));
+                                layui.each(data.data, function (index, item) {
+                                    $('#'+id).append(new Option(item.title, item.id));
+                                });
+                                form.render("select");
+                            }
+                        }
+                    });
+                }else{
+                    $('#'+id).empty();
+                    form.render("select");
+                }
+            }
+            ,down:function (){
+                window.open(encodeURI("http://file.hebsckj-hotel.com/excel/PoiTemplate.xlsx"));
+            }
+            ,reset:function (){
+                $("#city-picker").citypicker("reset");
+                $('#poiName').val('');
+                const select = 'dd[lay-value=""]';
+                $('#industryId_query').siblings("div.layui-form-select").find('dl').find(select).click();
+                $('#sceneId_query').siblings("div.layui-form-select").find('dl').find(select).click();
+                $('#mediaId_query').siblings("div.layui-form-select").find('dl').find(select).click();
+                $('#time').val(fn.getValue('#startTime')+" ~ "+fn.getValue('#endTime'));
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            ,toThousands:function (num) {
+                return (num || 0).toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,');
+            }
+            ,cardInfo:function (){
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/poi_monitor_count.json?orderId='+fn.getValue('#orderId')
+                    , type: 'post'
+                    , data: fn.getQueryData()
+                    , success: function (data) {
+                        if (data.success){
+                            $('#poiCount').html(fn.toThousands(data.data.poiCount));
+                            $('#screenCount').html(fn.toThousands(data.data.screenCount));
+                            $('#showNumber').html(fn.toThousands(data.data.showNumber));
+                            $('#touchNumber').html(fn.toThousands(data.data.touchNumber));
+                        }
+                        layer.close(load);
+                    }
+                });
+            }
+            ,timeInit:function(){
+                laydate.render({
+                    elem: '#time'
+                    ,min: fn.getValue('#startTime')
+                    ,max: fn.getValue('#endTime')
+                    ,range: '~'
+                    ,value:fn.getValue('#startTime')+" ~ "+fn.getValue('#endTime')
+                    ,trigger: 'click'
+                });
+                laydate.render({
+                    elem: '#monitor_time'
+                    ,min: fn.getValue('#startTime')
+                    ,max: fn.getValue('#endTime')
+                    ,trigger: 'click'
+                });
+            }
+            , load: function () {
+                fn.timeInit();
+                fn.media();
+                fn.industry();
+            }
+        };
+        const tableRender = table.render({
+            id: 'order--table'
+            , elem: '#order--table'
+            , toolbar: '#order--toolbar'
+            , url: '../../transaction/poi_monitor_query.json?orderId='+fn.getValue('#orderId')
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            ,done:function (){
+                fn.cardInfo();
+            }
+            , cols: [
+                [
+                     {type: 'checkbox', title: ''}
+                    , {field: 'poiId', title: '点位编号',width: 120,hide: true}
+                    , {field: 'deviceId', title: '设备编号',width: 120,hide: true}
+                    , {field: 'poiName', title: '点位名称', minWidth: 200}
+                    , {field: 'province', title: '省', width: 80}
+                    , {field: 'city', title: '市', width: 80}
+                    , {field: 'county', title: '区/县', width: 80}
+                    , {field: 'poiAddress', title: '点位地址', width: 300,hide: true}
+                    , {field: 'industryName', title: '使用场景', width: 100}
+                    , {field: 'sceneName', title: '屏幕类型', width: 100}
+                    , {field: 'screenNum',align:'right', title: '屏幕数量', width: 100}
+                    , {field: 'adsTypeName', title: '投放形式', width: 100}
+                    , {field: 'showNumber',align:'right', title: '展现数量', width: 100}
+/*                    , {field: 'touchNumber',align:'right', title: '触达数量', width: 100}
+                    , {field: 'url', title: '监播照片',align:'center',width: 100,templet:'#url-tpl'}*/
+                    , {field: 'time', title: '监播日期', width: 120}
+                ]
+            ]
+        });
+        //绑定工具栏事件
+        table.on('toolbar(order--table)', function (obj) {
+            const items = table.checkStatus('order--table').data
+            if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            } else if(obj.event === 'reset-toolbar'){
+                fn.reset();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(order--table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'edit-tool') {
+                fn.edit(item);
+            } else if (obj.event === 'del-tool') {
+                fn.del(item);
+            }else if (obj.event === 'show-img') {
+                showImg(this.src, false, 1);
+            }
+        });
+        $('#query-field').on('click', function () {
+            fn.query();
+        });
+        $('#query-report').on('click', function (){
+            fn.report(fn.getQueryData());
+        });
+        form.on('select(industry)', function(data){
+            fn.scene(data.value,'sceneId_import');
+        });
+        form.on('select(industryId_query)', function(data){
+            fn.scene(data.value,'sceneId_query');
+        });
+        if ($("div[name='fieldBoxQuery']").length > 0) {
+            $('#fieldQuery').show(function () {
+                $('#fieldQuery').on('click', function () {
+                    $("div[name='fieldBoxQuery']").toggle();
+                });
+            });
+        }
+        fn.load();
+    });
+</script>
+</body>
+</html>

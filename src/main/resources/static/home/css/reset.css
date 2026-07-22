@@ -1,0 +1,561 @@
+@charset "UTF-8";
+
+/**{transition: all 0.1s linear;-webkit-transition: all 0.1s linear; -moz-transition: all 0.1s linear;-o-transition: all 0.1s linear;}*/
+
+/*必有*/
+html {
+    font-size: 62.5%;
+    height: 100%;
+}
+
+body {
+    font-size: 14px;
+    font-size: 1.4rem;
+    color: #232323;
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+input, textarea {
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+    font-size: 12px;
+    font-size: 1.2rem;
+    border: none;
+    padding: 0;
+    margin: 0;
+    outline: none;
+}
+
+input[type="button"], input[type="submit"], input[type="reset"], input[type="text"], button {
+    border-radius: 0;
+    -webkit-appearance: none;
+    padding: 0;
+    margin: 0;
+    outline: 0;
+}
+
+select {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+a, body, div, em, footer, form, h1, h2, h3, h4, h5, h6, header, html, i, iframe, label, li, menu, nav, p, section, span, strong, ul {
+    margin: 0;
+    padding: 0;
+    border: none;
+    word-wrap: break-word;
+    font-weight: normal;
+}
+
+li, ol, ul {
+    list-style: none;
+}
+
+img {
+    border: none;
+}
+
+a {
+    text-decoration: none;
+    color: #333;
+    -webkit-tap-highlight-color: transparent;
+    tap-highlight-color: transparent;
+    -webkit-focus-ring-color: transparent;
+    focus-ring-color: transparent;
+}
+
+/*左右浮动（class名根据自己习惯定义）*/
+.lt {
+    float: left;
+}
+
+.rt {
+    float: right;
+}
+
+/*清除浮动1*/
+.clear {
+    clear: both;
+}
+
+/*清除浮动2*/
+.clearfix:after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+.clearfix {
+    zoom: 1;
+}
+
+/*input placeholder字体颜色*/
+:-moz-placeholder { /* Mozilla Firefox 4 to 18 */
+    color: #999;
+}
+
+::-moz-placeholder { /* Mozilla Firefox 19+ */
+    color: #999;
+}
+
+input:-ms-input-placeholder {
+    color: #999;
+}
+
+input::-webkit-input-placeholder {
+    color: #999;
+}
+
+/*安全范围（页面主题内容宽度，也是主体所在的范围）*/
+.main {
+}
+
+.wrap {
+    width: 1200px;
+    margin: 0 auto;
+}
+
+
+/*头部开始*/
+
+.head {
+    width: 100%;
+    position: absolute;
+    z-index: 2;
+}
+
+/*头部内容宽度go*/
+.head-auto {
+    width: 1125px;
+    margin: 18px auto;
+}
+
+/*头部内容宽度end*/
+.head-logo {
+    width: 172px;
+    float: left;
+}
+
+.head-logo img {
+    width: 100%;
+}
+
+.head-list {
+    float: right;
+}
+
+.head-list ul li {
+    width: 118px;
+    float: left;
+    font-size: 18px;
+    text-align: center;
+    line-height: 45px;
+    position: relative;
+}
+
+.head-list ul li a {
+    color: #FFF;
+}
+
+.head-list2 {
+    display: none;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-bottom: 2px solid #e02624;
+    width: 85%;
+    margin: 0 auto;
+    border-radius: 6px;
+}
+
+.head-list .head-list2 li {
+    width: 100%;
+    text-align: center;
+    margin: 10px 0;
+}
+
+.head-list2 li a {
+    font-size: 16px;
+    color: #FFF;
+    transition: all .3s;
+    -webkit-transition: all .3s;
+    -moz-transition: all .3s;
+    -ms-transition: all .3s;
+    -o-transition: all .3s;
+}
+
+.head-list ul li:hover .head-list2 {
+    display: block;
+}
+
+.head-list2 li:hover a {
+    color: #e02624;
+    padding-left: 10px;
+    transition: all .3s;
+    -webkit-transition: all .3s;
+    -moz-transition: all .3s;
+    -ms-transition: all .3s;
+    -o-transition: all .3s;
+}
+
+.banner {
+    position: relative;
+}
+
+.banner img {
+    width: 100%;
+}
+
+/*手机头部*/
+.sj-head {
+    width: 26px;
+    position: absolute;
+    top: calc(50% - 10px);
+    top: -webkit-calc(50% - 10px);
+    top: -ms-calc(50% - 10px);
+    top: -o-calc(50% - 10px);
+    right: 0;
+    top: -moz-calc(50% - 10px);
+    display: none;
+}
+
+.sj-head li {
+    height: 3px;
+    background-color: #000;
+    margin: 3px;
+}
+
+.sj-nr {
+    width: 165px;
+    height: 100%;
+    position: fixed;
+    right: -280px;
+    top: 0;
+    background-color: #FFF;
+    padding: 56px 20px 20px 20px;
+    box-shadow: 0 1px 15px #ccc;
+    transition: all .6s;
+    -webkit-transition: all .6s;
+    -moz-transition: all .6s;
+    -o-transition: all .6s;
+    -ms-transition: all .6s;
+    display: none;
+}
+
+.sj-nr ul li {
+    text-align: left;
+    font-size: 16px;
+    margin-bottom: 40px;
+}
+
+.sj-nr ul li a {
+    display: block;
+    height: 12px;
+    line-height: 12px;
+    padding-left: 20px;
+    border-left: 3px solid #e02624;
+}
+
+.con {
+    display: none;
+}
+
+.con ul li {
+    margin-bottom: 10px;
+    margin-top: 20px;
+    font-size: 16px;
+}
+
+.con ul li a {
+    padding-left: 25px;
+    text-align: left;
+    border-left: none;
+}
+
+/*头部结束*/
+
+/*返回顶部按钮开始*/
+.go-top {
+    position: fixed;
+    right: 2%;
+    bottom: 5%;
+    z-index: 9;
+    cursor: pointer;
+    display: none;
+}
+
+/*返回顶部按钮结束*/
+
+/*底部开始*/
+
+.footer {
+    background-color: #434343;
+    margin-top: 15px;
+    border-top: 3px solid #e02624;
+}
+
+.f-content {
+    width: 1200px;
+    margin: 0 auto;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.f-lf {
+    width: 67%;
+    float: left;
+}
+
+.f-rg {
+    width: 33%;
+    float: left;
+    text-align: center;
+}
+
+.f-lf-list ul li {
+    float: left;
+    text-align: left;
+    margin-right: 40px;
+}
+
+.f-lf-list ul li a {
+    font-size: 16px;
+    color: #FFF;
+}
+
+.f-lf-font1 {
+    margin-top: 18px;
+}
+
+.f-lf > div:nth-of-type(2) {
+    margin-top: 40px;
+}
+
+.f-lf-font1 .lf-span {
+    font-size: 16px;
+    color: #FFF;
+    width: 32%;
+    float: left;
+}
+
+.f-lf-font1 .lf-span2 {
+    width: 100%;
+}
+
+.f-rg-auto {
+    display: inline-block;
+}
+
+.f-rg-auto img {
+    display: block;
+}
+
+.f-rg-font1 {
+    font-size: 12px;
+    color: #FFF;
+    margin-top: 14px;
+}
+
+.f-content2 {
+    font-size: 12px;
+    text-align: center;
+    line-height: 38px;
+    color: #FFF;
+    background-color: #212121;
+}
+
+/*底部结束*/
+
+/*分页按钮*/
+.pager table {
+    display: block;
+}
+
+.pager table tbody {
+    display: block;
+}
+
+.pager table tbody tr {
+    display: block;
+}
+
+.pager table tbody tr td {
+    display: block;
+}
+
+.pager {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 14px;
+    clear: both;
+}
+
+.pager a {
+    background: #f1f1f1;
+    height: 30px;
+    padding: 0 10px;
+    display: inline-block;
+    margin-right: 5px;
+    color: #999999;
+    line-height: 30px;
+}
+
+/*.pager a:nth-child(3){background:#e02624;color:#FFF;}*/
+.pager a:hover {
+    background: #e02624;
+    color: #FFF;
+}
+
+@media screen and (max-width: 1219px) {
+    .wrap {
+        width: 90%;
+        margin: 0 auto;
+    }
+
+    /*头部*/
+    .head-auto {
+        width: 90%;
+    }
+
+    .head-logo {
+        width: 172px;
+    }
+
+    .head-list ul li {
+        font-size: 16px;
+        width: 118px;
+        line-height: 32px;
+    }
+
+    /*底部*/
+    .f-content {
+        width: 90%;
+    }
+
+    .f-lf-font1 .lf-span {
+        width: 50%;
+        font-size: 14px;
+    }
+
+    .f-lf-font1 .lf-span2 {
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .f-lf-list ul li {
+        margin-right: 20px;
+    }
+
+    .f-lf-list ul li a {
+        font-size: 14px;
+    }
+}
+
+@media screen and (max-width: 1219px) {
+    .banner {
+        margin-top: 60px;
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    /*头部*/
+    .head-list {
+        display: none;
+    }
+
+    .head-logo {
+        float: none;
+        margin: 0 auto;
+    }
+
+    .head {
+        position: static;
+        background-color: #FFF;
+        box-shadow: 8px 8px 2px 0 rgba(0, 0, 0, .04);
+        position: fixed;
+        top: 0;
+        z-index: 10;
+    }
+
+    .head-auto {
+        margin: 0 auto;
+        padding: 13px 0;
+        position: relative;
+    }
+
+    .sj-head {
+        display: block;
+    }
+
+    .sj-nr {
+        display: block;
+    }
+
+    .main {
+        position: relative;
+        left: 0;
+        transition: all .6s;
+        -webkit-transition: all .6s;
+        -moz-transition: all .6s;
+        -o-transition: all .6s;
+        -ms-transition: all .6s;
+    }
+
+    /*底部*/
+    .f-lf-list {
+        display: none;
+    }
+
+    .f-lf > div:nth-of-type(2) {
+        margin-top: 0;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .wrap {
+        width: 96%;
+        margin: 0 auto;
+    }
+
+    /*底部*/
+    .f-content {
+        padding: 20px 0;
+        text-align: center;
+    }
+
+    .f-lf {
+        float: none;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .f-lf-font1 .lf-span {
+        display: block;
+        float: none;
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    .f-lf-font1 {
+        margin-top: 0;
+    }
+
+    .f-rg {
+        float: none;
+        display: inline-block;
+    }
+
+    .f-content2 {
+        line-height: 20px;
+    }
+}
+
+@media screen and (max-width: 500px) {
+    .banner {
+        overflow: hidden;
+    }
+
+    .banner img {
+        width: 130% !important;
+        position: relative;
+        left: -15%;
+    }
+}

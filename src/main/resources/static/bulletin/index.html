@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+  <link rel="stylesheet" href="css/index.css" />
+  <link href="//unpkg.com/layui@2.8.11/dist/css/layui.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="canvas" style="opacity: .2">
+    <iframe frameborder="0" src="js/shadow.html" style="width: 100%; height: 100%"></iframe>
+  </div>
+  <header>
+    <h1>【水滴筹公益筹款】项目看板</h1>
+    <div class="showTime">当前时间：<span></span></div>
+  </header>
+  <section class="mainbox">
+    <div class="column">
+      <div class="panel">
+        <h2>订单进度</h2>
+        <div class="pro"></div>
+        <div class="panel-footer"></div>
+      </div>
+      <div class="panel">
+        <h2>订单物料</h2>
+        <div style="height: 3rem;text-align:center;">
+          <img src="https://file.hebsckj-hotel.com/Ads/2023/07/06/1688615267362.jpg" style="height: 100%">
+        </div>
+        <div class="panel-footer"></div>
+      </div>
+      <div class="panel">
+        <h2>酒店照片</h2>
+<!--       <div>
+          <table style="text-align:center;">
+            <tr>
+              <td><img src="https://file.hebsckj-hotel.com/Terminal/500119/2627ACFD7200/2627ACFD7200_3_1672211153296.jpg" style="height: 1.5rem"></td>
+              <td><img src="https://file.hebsckj-hotel.com/Terminal/320901/4A62EE6E7DED/4A62EE6E7DED_3_1690436343240.jpg" style="height: 1.5rem"></td>
+            </tr>
+            <tr>
+              <td><img src="https://file.hebsckj-hotel.com/Terminal/420202/EA8AA4839EBD/EA8AA4839EBD_4_1690421411459.jpg" style="height: 1.5rem"></td>
+              <td><img src="https://file.hebsckj-hotel.com/Terminal/500110/AA10C63BC341/AA10C63BC341_1_1690366557227.jpg" style="height: 1.5rem"></td>
+            </tr>
+          </table>
+        </div>-->
+        <div class="layui-carousel" id="ID-carousel-demo-image" style="text-align: center;background:rgba(0, 0, 0, 0);">
+          <div carousel-item>
+            <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/500119/2627ACFD7200/2627ACFD7200_3_1672211153296.jpg" style="height: 100%"></div>
+            <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/320901/4A62EE6E7DED/4A62EE6E7DED_3_1690436343240.jpg" style="height: 100%"></div>
+            <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/420202/EA8AA4839EBD/EA8AA4839EBD_4_1690421411459.jpg" style="height: 100%"></div>
+            <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/500110/AA10C63BC341/AA10C63BC341_1_1690366557227.jpg" style="height: 100%"></div>
+          </div>
+        </div>
+        <div class="panel-footer"></div>
+      </div>
+    </div>
+    <div class="column">
+      <div class="no">
+        <div class="no-hd">
+          <ul>
+            <li>125811</li>
+            <li>125811</li>
+          </ul>
+        </div>
+        <div class="no-bd">
+          <ul>
+            <li>酒店投放总量</li>
+            <li>在线酒店总量</li>
+          </ul>
+        </div>
+      </div>
+      <div class="map">
+        <img  id="back" src="images/return.png" style="height:24px;z-index: 99999;position: absolute;">
+        <div class="chart" id ="china-map"></div>
+	    <div class="map1"></div>
+        <div class="map2"></div>
+        <div class="map3"></div>
+      </div>
+    </div>
+    <div class="column">
+      <div class="panel">
+        <h2>点位分布城市</h2>
+        <div class = "city_list">
+          <table>
+            <tr>
+              <td>河北省</td>
+              <td>河北省</td>
+              <td>河北省</td>
+              <td>河北省</td>
+              <td>河北省</td>
+            </tr>
+            <tr>
+              <td>山西省</td>
+              <td>山西省</td>
+              <td>山西省</td>
+              <td>山西省</td>
+              <td>山西省</td>
+            </tr>
+            <tr>
+              <td>河北省</td>
+              <td>河北省</td>
+              <td>河北省</td>
+              <td>河北省</td>
+              <td>河北省</td>
+            </tr>
+            <tr>
+              <td>山西省</td>
+              <td>山西省</td>
+              <td>山西省</td>
+              <td>山西省</td>
+              <td>山西省</td>
+            </tr>
+          </table>
+        </div>
+        <div class="panel-footer"></div>
+      </div>
+      <div class="panel" style="height: 7.9rem;">
+        <h2>酒店列表</h2>
+        <div class="hotel_list">
+          <table>
+            <tr>
+              <td>状态</td>
+              <td>点位名称</td>
+              <td>省份</td>
+              <td>城市</td>
+              <td>区县</td>
+            </tr>
+            <tr><td class="icon_status"><img src="images/lixian.png"></td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/lixian.png"></td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/lixian.png"></td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"></td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+            <tr><td class="icon_status"><img src="images/zaixian.png"</td><td>新北区春江紫豪宾馆</td><td>江苏省</td><td>常州市</td><td>新北区</td></tr>
+          </table>
+        </div>
+        <div class="panel-footer"></div>
+      </div>
+    </div>
+  </section>
+  <script src="http://www.jq22.com/jquery/jquery-1.10.2.js"></script>
+  <script src="js/flexible.js"></script>
+  <script src="https://www.jq22.com/jquery/echarts-4.2.1.min.js"></script>
+  <script src="js/china.js"></script>
+  <script src="js/myMap.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="//unpkg.com/layui@2.8.11/dist/layui.js"></script>
+  <script>
+    (function (fn) {
+      fn();
+      setInterval(fn, 1000);
+    })(function () {
+        var dt = new Date();
+        document.querySelector(".showTime span").innerHTML =
+         dt.getFullYear()+"年"+
+         (dt.getMonth()+1)+"月"+
+         dt.getDate() + "日-" +
+         dt.getHours() + "时" +
+         dt.getMinutes() + "分" +
+         dt.getSeconds() + "秒";
+    });
+
+    var pro = new progress({
+      height: 20,//进度条高度
+      bgColor : "#4789F1",//背景颜色
+      proColor : "#62CCF9",//前景颜色
+      fontColor : "#FFFFFF",//显示字体颜色
+      text:"#*val*#%",//显示文字信息
+
+      showPresent : true,
+      completeCallback:function(val){
+
+      },
+      changeCallback:function(val){
+
+      }
+    });
+    document.getElementsByClassName('pro')[0].appendChild(pro.getBody());
+    pro.update(33);
+    layui.use(function(){
+      var carousel = layui.carousel;
+      // 渲染 - 图片轮播
+      carousel.render({
+        elem: '#ID-carousel-demo-image',
+        width: 'auto',
+        height: '3rem',
+        arrow:'always',
+        interval: 1500
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart>
+<div class="weui-tab" id = "weuiTab">
+    <div class="weui-tab__panel">
+        <div id="tab" class="weui-tab">
+            <div class="weui-navbar">
+                <a id = "status1" class="weui-navbar__item">已审核</a>
+                <a id = "status0" class="weui-navbar__item">待审核</a>
+                <a id = "status2" class="weui-navbar__item">已拒绝</a>
+            </div>
+            <div class="weui-tab__panel weui-tab__bd">
+                <div class="weui-search-bar" id="searchBar">
+                    <form id = "weui-search-bar__form" class="weui-search-bar__form">
+                        <div class="weui-search-bar__box">
+                            <i class="weui-icon-search"></i>
+                            <input id = "search" type="search" class="weui-search-bar__input" placeholder="搜索">
+                            <input id = 'adTypeId' type="hidden" th:value="${adTypeId}">
+                            <input id = 'poiId' type="hidden" th:value="${poiId}">
+                            <a href="javascript:" id= "weui-icon-clear" class="weui-icon-clear"></a>
+                        </div>
+                        <label class="weui-search-bar__label">
+                            <i class="weui-icon-search"></i>
+                            <span>搜索</span>
+                        </label>
+                    </form>
+                    <a href="javascript:" id = "weui-search-bar__cancel-btn" class="weui-search-bar__cancel-btn">取消</a>
+                </div>
+                <div class="weui-tab__content">
+                    <div class="weui-panel weui-panel_access">
+                        <div class="weui-panel__bd">
+                            <div id = "material_list1"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="weui-tab__content">
+                    <div class="weui-panel weui-panel_access">
+                        <div class="weui-panel__bd">
+                            <div id = "material_list0"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="weui-tab__content">
+                    <div class="weui-panel weui-panel_access">
+                        <div class="weui-panel__bd">
+                            <div id = "material_list2"></div>
+                        </div>
+                    </div>
+                </div>
+<!--                <div id = 'noData' style="display: none" class="weui-loadmore weui-loadmore_line">
+                    <span class="weui-loadmore__tips" id = "noDataHtml"></span>
+                </div>-->
+                <div class="weui-footer">
+                    <div class="weui-panel weui-panel_access">
+                        <div class="weui-panel__bd">
+                            <div class="weui-form-preview__ft">
+                                <a role="button" onclick="fn.moreData()" class="weui-form-preview__btn weui-form-preview__btn_default" >更多</a>
+                                <a role="button" class="weui-form-preview__btn weui-form-preview__btn_primary" href="./fileUpload.html">上传</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="weui-tabbar tab-bottom">
+        <a href="index.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/home1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">首页</p>
+        </a>
+        <a href="material.html" class="weui-tabbar__item weui-bar__item_on">
+            <img src="../../views/yitou/images/sucai2.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">素材</p>
+        </a>
+        <a href="order.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/order1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">订单</p>
+        </a>
+        <a href="mine.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/wode1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">我的</p>
+        </a>
+    </div>
+</div>
+<div id = "preview-div" class="weui-gallery" style="display: none">
+    <div id = "div1" style = "top:100px;position:absolute;">
+        <img id = 'img' style = "width:100%;display: none">
+        <video id = 'video' style = "width:100%;display: none" controls></video>
+    </div>
+    <div id = "close_btn" onclick="fn.closePreview()" class="weui-gallery__opr" style="line-height:40px;">
+        <a href="javascript:" class="weui-gallery__del">
+            <i class="weui-icon-close-thin" style="background: #0c5460"></i>
+        </a>
+    </div>
+</div>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/main.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/myjs/material.js}"></script>
+</body>

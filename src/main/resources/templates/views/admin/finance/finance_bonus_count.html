@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            分配统计
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">日期范围</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="createTime" readonly placeholder="请选择查询日志的日期范围">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">用户名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_name" class="layui-input" placeholder="用户名称">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                    <button id="down-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe601;</i>导出
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="bonus-count-table" lay-filter="bonus-count-table"></table>
+            <script type="text/html" id="bonus-count-toolbar">
+                <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                    <i class="layui-icon">&#xe669;</i>刷新
+                </button>
+            </script>
+            <script type="text/html" id="bonus-status-tpl">
+                {{# if(d.bonusStatus == 0){ }}
+                <span class="layui-badge layui-bg-red">未分配</span>
+                {{# }else if(d.bonusStatus == 1){ }}
+                <span class="layui-badge layui-bg-blue">已分配</span>
+                {{# } }}
+            </script>
+            <script type="text/html" id="user-type-tpl">
+                {{# if(d.userType =='1'){ }}
+                <span class="layui-badge layui-bg-orange">{{ d.typeExplain }}</span>
+                {{# }else if(d.userType =='2'){ }}
+                <span class="layui-badge layui-bg-blue">{{ d.typeExplain }}</span>
+                {{# }else{ }}
+                <span class="layui-badge layui-bg-green">{{ d.typeExplain }}</span>
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/admin/js/finance_bonus_count.js}"></script>
+</body>
+</html>
+
+

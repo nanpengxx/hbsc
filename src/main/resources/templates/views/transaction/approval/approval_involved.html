@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, material-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/modules/inputTag/inputTag.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/transaction/css/flowChart.css}" media="all">
+    <style>
+        .content {
+            width: 100%;
+            height: auto;
+            word-wrap:break-word;
+            word-break:break-all;
+            overflow: hidden;
+        }
+
+        .info {
+            height: 50px;
+        }
+
+        tr,td,th {
+            vertical-align: bottom;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">已处理的</div>
+        <div class="layui-card-body">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">审批主题</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="approvalTitle_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">审批类型</label>
+                    <div class="layui-input-inline">
+                        <select id="approvalType_query">
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">审批状态</label>
+                    <div class="layui-input-inline">
+                        <select id="approvalStatus_query">
+                            <option value="">请选择</option>
+                            <option value="0">正在审批</option>
+                            <option value="1">审批通过</option>
+                            <option value="2">审批驳回</option>
+                            <option value="-1">审批撤回</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="approval-table" lay-filter="approval-table"></table>
+            <script type="text/html" id="approval-toolbar">
+                <div class="layui-btn-group">
+<!--                    <button class="layui-btn layui-btn-sm" lay-event="add-toolbar">-->
+<!--                        <i class="layui-icon">&#xe654;</i>添加-->
+<!--                    </button>-->
+<!--                    <button class="layui-btn layui-btn-sm" lay-event="examine-toolbar">-->
+<!--                        <i class="layui-icon">&#xe654;</i>审批-->
+<!--                    </button>-->
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe615;</i>查看
+                    </button>
+<!--                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">-->
+<!--                        <i class="layui-icon">&#xe64f;</i>撤销-->
+<!--                    </button>-->
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="approval-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn  layui-btn-xs" lay-event="annexShow-tool">
+                        <i class="layui-icon">&#xe64c;</i>附件查看
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="speed-tool">
+                        <i class="layui-icon">&#xe612;</i>审批进度
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="approval-form" lay-filter="approval-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>审批主题</label>
+        <div class="layui-input-block">
+            <input type="text" id = "approvalId" name="approvalId" lay-verify="required" placeholder="请输入审批主题" autocomplete="off" class="layui-input" style="display: none">
+            <input type="text" name="approvalTitle" lay-verify="required" placeholder="请输入审批主题" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>审批类型</label>
+        <div class="layui-input-block">
+            <select id="approvalType_form" name = "approvalType" lay-verify="required">
+                <option value="">请选择</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">关联订单</label>
+        <div class="layui-input-block">
+            <input type="text" id = "orderName_from" name="orderName" readonly  placeholder="请选择关联订单" autocomplete="off" class="layui-input">
+            <input type="text" id = "orderId_from" name="orderId" readonly  placeholder="请选择关联订单" autocomplete="off" class="layui-input" style="display: none" >
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>审批内容</label>
+        <div class="layui-input-block">
+            <textarea lay-verify="required" id = "approvalContent_form" name="approvalContent"  placeholder="请输入审批内容" class="layui-textarea"></textarea>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">抄送人</label>
+        <div class="layui-input-block fairy-tag-container">
+            <input type="text" class="fairy-tag-input tag1" readonly autocomplete="off" value="" placeholder="&nbsp" style="display: none">
+            <img id = "icon1" style = "float: left;;width: 30px; height: 30px"  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAE40lEQVRoQ+1ZTW/jVBQ917WmI7EgdREsaaW6iFUzrNhNyh9oWYDYTdlNXWCmf4Bpf8F0JOpIbCazRCBNK7FCoEk3iF3TBRqprmi6QGJB3DArAs676NlxmsSJk+fnBg3iLSpVerHPuZ/nXhNe8kM6+C3XewjgfvIZVGdwnYjqEKImgKPm1nJN512jfqtLgAH8QUAfOAYKAFb6X0p1gA8EBY+am2/X8yKTmUDh4XnBmA0uAVz4jr0wDFBh/7Q4AxSZUAJoHcCr4T2iivhzZru5vdjUJZKJgARPs8FTAkogeuRvLg0JoyS0+f3TDSaSd6V3moJ5VTe0MhGwymePwbwB8BPfWd5QtaLlepKEzJ+maJmLOp5QJvBa2SsJxjMAJ75jF1XBx/etfW8HhAdg7Ppb9k7W5ygTmCt7B8RYE8y3dN1vuV4ToEvfWVqcGgHLPTsHmEYlrgqQrjEoWMxamZQ9YLkeE3DUcOySCthhd+MwMgirv2/a1SzPUyIQl04mHF5u2rIsap2pE+gmsGbiDSby9Dywf1o0iI5Van+ai6buAQnmpc6B/wiBsIwu+I6tVACGVqHy2R6Y7+n0FCUQ3e6ZUUIMkph3z9YZ/FSnqikRmHe9KgO3hUbjGSSh2xiVCMQeIND7DWfpQKsJAIj7ik5jVCIg9X1YRvMKoUhePwaw7Tv2XsI7Ze9LEL7z79rf5DaRdcNIU8x1rH8uxxvRMhcGJfXre7+8Edxo/zbOO0oekFa4ktNUF62ZW1m1/JzrPQsHohFdPSYA0Fe+s/RRbh4Ie0Gs5YGaaJmrqiTigSit+lwrgaihnVYAuqMqK3qmsRPRMkujyF87gU5XltuIlUmrUqH8fMFg8ziMewqKaTPAVAhcVSWqTzJVxV4j5o8bW8uVrip1vV0i3OiLc6ZXGPwpQM+J+DCRA4SfGnftQ+UkTjaiKJTGSeKO9WXV6VvDzJfP3mPmHxIA5cYpRCf/yH/6DwHHDcd+R5tA1wtj1iudlcrQmm+53rsQEdz4GMKwhCm+BYzvIcTnCQYCP/uf2S+0CUyqUC1F4TaVHIitEje3NIU6yZ1eK/9PQEWoWa4nS2PxejyAF75jRzvVIUcrB+a/8NaEgftSEozTLHEOAFQnYKfdmjlM6+BXIYSvfcf+UJuAFF+YDVYMQokZxVDHRGt0WT6O2i1zfZykuCIRwWGgSoSqYFRBwcVgY7Nc7wMi8WNj861fMxHoCLc1RGAH96AXIDoQQlRUVoydfiB3SnIpnPyGQKhSmw8an9jJ5jVpCEngbcaDjpUjaxEOSaBGRLU2/V3LugrsxSC9at4MikKgxAaKxKGhOvEehVrDWXqSlo+JHLDKntwYh9tiCdpgquQxfU1aFKLGKD9b0Z3wN2M+hvQR6InRE8G8oRIakwKc9J4MtRk2K3IGl7ly6dirqVUo3hDIvX+azJ0UQF73xsn2rgc624EFnR1NXqAH88SYDaRsf1O0zLnBShcSyHtYz5tImhAMCcQXBnV63kCyPi9N8YYEujMuUQXg3L7hjgIcNq6WedIbDuGW4mZwbyRJxs6wbt/ngawW0vhdjUC7skz3zMopj0t+Fe0msXSTaVAoDa7zMFOBmYskJQlwOyz1nU2fbKBp7x72GUpLzOkSDWWFMDfEX+beOB016l3/KgFdA0Tee8nPP/H97k83KaRuAAAAAElFTkSuQmCC">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>审批人</label>
+        <div class="layui-input-block fairy-tag-container">
+            <input type="text" class="fairy-tag-input tag2" readonly autocomplete="off" value="" placeholder="&nbsp" style="display: none">
+            <img id = "icon2" style = "float: left;;width: 30px; height: 30px" lay-tips="根据顺序依次审批！" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAE40lEQVRoQ+1ZTW/jVBQ917WmI7EgdREsaaW6iFUzrNhNyh9oWYDYTdlNXWCmf4Bpf8F0JOpIbCazRCBNK7FCoEk3iF3TBRqprmi6QGJB3DArAs676NlxmsSJk+fnBg3iLSpVerHPuZ/nXhNe8kM6+C3XewjgfvIZVGdwnYjqEKImgKPm1nJN512jfqtLgAH8QUAfOAYKAFb6X0p1gA8EBY+am2/X8yKTmUDh4XnBmA0uAVz4jr0wDFBh/7Q4AxSZUAJoHcCr4T2iivhzZru5vdjUJZKJgARPs8FTAkogeuRvLg0JoyS0+f3TDSaSd6V3moJ5VTe0MhGwymePwbwB8BPfWd5QtaLlepKEzJ+maJmLOp5QJvBa2SsJxjMAJ75jF1XBx/etfW8HhAdg7Ppb9k7W5ygTmCt7B8RYE8y3dN1vuV4ToEvfWVqcGgHLPTsHmEYlrgqQrjEoWMxamZQ9YLkeE3DUcOySCthhd+MwMgirv2/a1SzPUyIQl04mHF5u2rIsap2pE+gmsGbiDSby9Dywf1o0iI5Van+ai6buAQnmpc6B/wiBsIwu+I6tVACGVqHy2R6Y7+n0FCUQ3e6ZUUIMkph3z9YZ/FSnqikRmHe9KgO3hUbjGSSh2xiVCMQeIND7DWfpQKsJAIj7ik5jVCIg9X1YRvMKoUhePwaw7Tv2XsI7Ze9LEL7z79rf5DaRdcNIU8x1rH8uxxvRMhcGJfXre7+8Edxo/zbOO0oekFa4ktNUF62ZW1m1/JzrPQsHohFdPSYA0Fe+s/RRbh4Ie0Gs5YGaaJmrqiTigSit+lwrgaihnVYAuqMqK3qmsRPRMkujyF87gU5XltuIlUmrUqH8fMFg8ziMewqKaTPAVAhcVSWqTzJVxV4j5o8bW8uVrip1vV0i3OiLc6ZXGPwpQM+J+DCRA4SfGnftQ+UkTjaiKJTGSeKO9WXV6VvDzJfP3mPmHxIA5cYpRCf/yH/6DwHHDcd+R5tA1wtj1iudlcrQmm+53rsQEdz4GMKwhCm+BYzvIcTnCQYCP/uf2S+0CUyqUC1F4TaVHIitEje3NIU6yZ1eK/9PQEWoWa4nS2PxejyAF75jRzvVIUcrB+a/8NaEgftSEozTLHEOAFQnYKfdmjlM6+BXIYSvfcf+UJuAFF+YDVYMQokZxVDHRGt0WT6O2i1zfZykuCIRwWGgSoSqYFRBwcVgY7Nc7wMi8WNj861fMxHoCLc1RGAH96AXIDoQQlRUVoydfiB3SnIpnPyGQKhSmw8an9jJ5jVpCEngbcaDjpUjaxEOSaBGRLU2/V3LugrsxSC9at4MikKgxAaKxKGhOvEehVrDWXqSlo+JHLDKntwYh9tiCdpgquQxfU1aFKLGKD9b0Z3wN2M+hvQR6InRE8G8oRIakwKc9J4MtRk2K3IGl7ly6dirqVUo3hDIvX+azJ0UQF73xsn2rgc624EFnR1NXqAH88SYDaRsf1O0zLnBShcSyHtYz5tImhAMCcQXBnV63kCyPi9N8YYEujMuUQXg3L7hjgIcNq6WedIbDuGW4mZwbyRJxs6wbt/ngawW0vhdjUC7skz3zMopj0t+Fe0msXSTaVAoDa7zMFOBmYskJQlwOyz1nU2fbKBp7x72GUpLzOkSDWWFMDfEX+beOB016l3/KgFdA0Tee8nPP/H97k83KaRuAAAAAElFTkSuQmCC">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">上传附件</label>
+        <div class="layui-input-block fairy-tag-container">
+            <input type="text" class="fairy-tag-input tag3" readonly autocomplete="off" value="" placeholder="&nbsp" style="display: none">
+            <img id = "icon3" style = "float: left;;width: 30px; height: 30px" src="data:image/png;base64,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">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="approval-submit" id="approval-submit" value="确认">
+    </div>
+</form>
+<form class="layui-form" id="approval-file-form" lay-filter="approval-file-form" style="display:none;">
+    <div class="layui-form-item">
+        <div class="layui-input-block">
+            <input type="text" name="approvalId" lay-verify="required" class="layui-input">
+            <input type="file" id="approval-file" name="file">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="approval-file-submit" id="approval-file-submit" value="确认">
+    </div>
+</form>
+<div id = "annex-div" style="display: none;width: 620px;height: 350px">
+    <div id  = 'file-div'></div>
+</div>
+<div id="order_body" style="display:none;">
+    <div class="layui-tab-item layui-show">
+        <table class="layui-hide" id="order-table" lay-filter="order-table"></table>
+    </div>
+    <script type="text/html" id="order-toolbar">
+        <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+            <i class="layui-icon">&#xe669;</i>刷新
+        </button>
+    </script>
+    <script type="text/html" id="order-tool">
+        <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="delBind-tool">
+            <i class="layui-icon">&#xe64d;</i>解绑
+        </button>
+    </script>
+</div>
+<div class="flowChart" id = "examine_speed_div" lay-filter="examine_speed_div" style="display: none;max-height: 95%">
+    <!--左侧轴-->
+    <div class="flowChart-left">
+        <!--虚线-->
+        <div class="dashed"></div>
+    </div>
+    <!--右侧内容-->
+    <div class="flowChart-right" id = 'speed_div'>
+        <!--一个节点-->
+    </div>
+</div>
+<form class="layui-form" id="examine-form" lay-filter="examine-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>审批状态</label>
+        <div class="layui-input-block">
+
+            <select name="approvalStatus" lay-filter="approvalStatus" lay-verify="required">
+                <option value="">请选择</option>
+                <option value="1">通过</option>
+                <option value="2">驳回</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">审批意见</label>
+        <div class="layui-input-block">
+            <input type="hidden" name="approvalId" class="layui-input">
+            <textarea placeholder="请输入内容" name="examineMsg" class="layui-textarea"></textarea>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="examine-submit" id="examine-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script th:src="@{/tableSelect/tableSelect.js}"></script>
+<script th:src="@{/views/transaction/js/approval_info.js}"></script>
+<script type="text/html" id="status-tpl">
+    {{# if(d.approvalStatus === 0){ }}
+    <span class="layui-badge layui-bg-orange">{{'正在审批'}}</span>
+    {{# }else if(d.approvalStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'审批通过'}}</span>
+    {{# }else if(d.approvalStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'审批驳回'}}</span>
+    {{# }else if(d.approvalStatus === -1){ }}
+    <span class="layui-badge layui-bg-green">{{'审批撤回'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="order-tpl">
+    <a href="#" style="color: blue" lay-event="order-info">{{ d.orderName }}</a>
+</script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+        , inputTag: 'inputTag/inputTag'
+    }).use(['index', 'form', 'table','layedit','inputTag','jquery'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        const layedit = layui.layedit;
+        const inputTag = layui.inputTag;
+        const tableSelect = layui.tableSelect;
+        let ccPersonnel = [];
+        let exPersonnel = [];
+        let approvalId = "";
+        let fileNames = [];
+        let tagObj1 = inputTag.render({
+            elem: '.tag1',
+            data: [],
+            theme: ['fairy-bg-blue'],
+            onChange: function (data, value, type) {
+                // $('#tag1').val(JSON.stringify(data));
+            }
+        });
+        let tagObj2 =  inputTag.render({
+            elem: '.tag2',
+            data: [],
+            theme: ['fairy-bg-red'],
+            onChange: function (data, value, type) {
+                //$('#tag2').val(JSON.stringify(data));
+            }
+        });
+        let tagObj3 =  inputTag.render({
+            elem: '.tag3',
+            data: [],
+            theme: ['fairy-bg-green'],
+            onChange: function (data, value, type) {
+                //$('#tag2').val(JSON.stringify(data));
+            }
+        });
+        // const editTool=  [
+        //     'strong' //加粗
+        //     ,'italic' //斜体
+        //     ,'underline' //下划线
+        //     ,'del' //删除线
+        //     ,'|' //分割线
+        //     ,'left' //左对齐
+        //     ,'center' //居中对齐
+        //     ,'right' //右对齐
+        //     // ,'link' //超链接
+        //     // ,'unlink' //清除链接
+        //     ,'face' //表情
+        //     // ,'image' //插入图片
+        //     // ,'help' //帮助
+        // ]
+
+        const fn = {
+              isUndefined:function (value) {
+                    return typeof value === 'undefined';
+               }
+            , getRealNameStr:function(name){
+                   return name.substr(1,name.length-2);
+               }
+            , getRealNameArr:function(arr){
+                let result = [];
+                arr.forEach(function(element) {
+                    result.push(fn.getRealNameStr(element))
+                });
+                return result;
+               }
+            , isExist:function(str){
+                    if(!this.isUndefined(str)&&str.length>0){
+                        return true;
+                    }else {
+                        return false;
+                    }
+               }
+            , getExUserList:function(item){
+                let userStr = "";
+                if(fn.isExist(item.adoptUser)){
+                    userStr = userStr+item.adoptUser+","
+                }
+                if(fn.isExist(item.rejectUser)){
+                    userStr = userStr+item.rejectUser+","
+                }
+                if(fn.isExist(item.afootUser)){
+                    userStr = userStr+item.afootUser+","
+                }
+                if(fn.isExist(item.exPersonnelStr)){
+                    userStr = userStr+item.exPersonnelStr+","
+                }
+                userStr = userStr.substr(0,userStr.length-1);
+                return fn.getRealNameArr(userStr.split(","));
+              }
+            , dump: function (item) {
+                  tagObj1.clearData();
+                  tagObj2.clearData();
+                  tagObj3.clearData();
+                if (item) {
+                    console.log(item);
+                    $('#approval-form').css('pointer-events', 'none');
+                    form.val('approval-form', item);//表单赋值
+                    if(fn.isExist(item.ccPersonnelStr)){
+                        const arr1 = fn.getRealNameArr(item.ccPersonnelStr.split(","));
+                        tagObj1 = inputTag.render({
+                            elem: '.tag1',
+                            data: arr1,
+                            theme: ['fairy-bg-blue'],
+                        });
+                    }
+                    const arr2 = fn.getExUserList(item);
+                    tagObj2 = inputTag.render({
+                        elem: '.tag2',
+                        data: arr2,
+                        theme: ['fairy-bg-red']
+                    });
+                    if(fn.isExist(item.annexPath)){
+                        const arr3 = item.annexPath.split(",");
+                        tagObj3 = inputTag.render({
+                            elem: '.tag3',
+                            data: arr3,
+                            theme: ['fairy-bg-green']
+                        });
+                    }
+                } else {
+                    $('#approval-form')[0].reset();//清空表单
+                    ccPersonnel = [];
+                    exPersonnel = [];
+                    fileNames = [];
+                    approvalId = fn.getUuid();
+                    $('#approvalId').val(approvalId);
+                    $('#approval-form').css('pointer-events', '');
+                }
+            }
+            , getUuid:function (){
+                var d = new Date().getTime();
+                if (window.performance && typeof window.performance.now === "function") {
+                    d += performance.now();
+                }
+                var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                    var r = (d + Math.random() * 16) % 16 | 0;
+                    d = Math.floor(d / 16);
+                    return (c == 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+                });
+                return uuid.replace(/[-]/g, "");
+            }
+            , getValue: function (item) {
+                return $(item).val();
+            }
+            , query: function () {
+                tableRender.reload({
+                    where: {
+                          approvalTitle: fn.getValue('#approvalTitle_query')
+                        , approvalType:fn.getValue('#approvalType_query')
+                        , approvalStatus:fn.getValue('#approvalStatus_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , getFileType: function (val) {
+                switch (val) {
+                    case 1:
+                        return '图片';
+                    case 2:
+                        return '视频';
+                }
+                return val;
+            }
+            , getFileSize: function (val) {
+                if (val > (1024 * 1024)) {
+                    var s = val / 1024 / 1024 + "";
+                    return s.substring(0, s.indexOf(".") + 3) + " M"
+                }
+                var s = val / 1024 + "";
+                return s.substring(0, s.indexOf(".") + 3) + " KB"
+            }
+            , getLaunchDate: function (item) {
+                return item.startTime + ' ~ ' + item.endTime;
+            }
+            //打开编辑窗口
+            , edit: function (item) {
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: (item) ? '查看审批' : '添加审批'
+                    , area: ['600px','95%']
+                    , content: $('#approval-form')
+                    , btn: (item) ? [] : ['确定', '取消']
+                    , success:function(layero,index){
+                        // layedit.build('approvalContent_form', {
+                        //     tool: editTool
+                        // });
+                    }
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(approval-submit)', function (data) {
+                            fn.save('../../transaction/approval/'+((item) ? 'info_edit.json' : 'info_save.json'),new FormData(document.getElementById("approval-form")), function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#approval-submit').trigger('click');
+                    }
+                });
+            }
+            , annexDivLoad:function(item){
+                $('#file-div').html("");
+                var html = '<table>'
+                html += '<tr>';
+                var data = [];
+                if(fn.isExist(item.annexPath)){
+                    data = item.annexPath.split(",");
+                }
+                for(var i=0; i<data.length;i++){
+                    var url = '../../annexPath/'+item.approvalId+'/'+data[i]
+                    var name = data[i]
+                    var imageId = "img-"+item.approvalId+"_"+i;
+                    html += '<td>'
+                    html += '<div class="cmdlist-container" style="text-align:center;width:150px;">';
+                    html += getImage(url,imageId);
+                    html += ' <div class="content"><p class="info">'+name+'</p></div>';
+                    html += '</div> ';
+                    html += '</td>'
+                    if((i+1)%4===0){
+                        html += '</tr><tr>'
+                    }
+                }
+                html += '</tr>';
+                html +='</table>'
+                if(data.length==0){
+                    $('#file-div').append("<div style='text-align: center;width: 620px'><img style='height:300px;' src = 'https://ads-list.oss-cn-beijing.aliyuncs.com/mini_program/image/icons/empty.png'></div>");
+                }else{
+                    $('#file-div').append(html);
+                }
+                $.each(data,function (i){
+                    var name = data[i];
+                    var imageId = "img-"+item.approvalId+"_"+i;
+                    var url = '../../annexPath/'+item.approvalId+'/'+data[i]
+                    $('#'+imageId).bind('click', function(){
+                        window.open(url);
+                    });
+                });
+            }
+            , annexShow: function (item) {
+                fn.annexDivLoad(item);
+                admin.popup({
+                    type: 1
+                    , title: '附件查看'
+                    , area: ['100','100']
+                    , content: $('#annex-div')
+                });
+            }
+            //删除
+            , del: function (item) {
+                layer.confirm('是否撤销主题为【' + '' + item.approvalTitle + '】的审批？', {
+                    title: '确认'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../transaction/approval/info_revoke.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {approvalId: item.approvalId}
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            tableRender.reload();
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (url,data, fn) {
+                data.append("ccPersonnel", tagObj1.getData());
+                data.append("exPersonnel", tagObj2.getData());
+                data.append("annexPath", tagObj3.getData());
+                const load = layer.load();
+                admin.req({
+                      url: url
+                    , type: 'post'
+                    , data: data
+                    , cache: false
+                    , processData: false
+                    , contentType: false
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            //删除
+            , approvalFileSave: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/approval/file_save.json'
+                    , type: 'post'
+                    , data: data
+                    , cache: false
+                    , processData: false
+                    , contentType: false
+                    , success: function (data) {
+                        layer.close(load);
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }else{
+                            layer.msg(data.message);
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            , getList:function(arr,val){
+                if(arr.length === 0){
+                    arr.push(val);
+                    return true;
+                }else{
+                    let flag = true;
+                    arr.forEach(function(element) {
+                        if(element === val){
+                            flag = false;
+                        }
+                    });
+                    if(flag){
+                        arr.push(val);
+                        return true;
+                    }else{
+                        //layer.msg("用户已存在!");
+                        return false;
+                    }
+                }
+            }
+            , orderInfoOpen:function(item){
+                admin.popup({
+                    type: 1
+                    , title: '关联订单'
+                    , area: ['100','100']
+                    , content: $('#order_body')
+                    , end:function(){
+                        $("#order_body").hide();
+                    }
+                });
+                fn.orderInfoQuery(item);
+            }
+            , orderInfoQuery:function (item){
+                orderRender.reload({
+                    url: '../../transaction/contract/order_list.json'
+                    ,where: {
+                        orderId:item.orderId
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , examineSpeedShow:function(item){
+                fn.examineSpeedInit(item);
+                admin.popup({
+                    type: 1
+                    , title: '审批进度'
+                    , area: ['400px','90%']
+                    , content: $('#examine_speed_div')
+                });
+            }
+            , examineSpeedInit:function(item){
+                $("#speed_div").html("");
+                //有通过的用户
+                if(fn.isExist(item.adoptUser)){
+                    const userArr = fn.getRealNameArr(item.adoptUser.split(","));
+                    const msgArr = item.adoptMsg.split(",")
+                    const timeArr = item.adoptTime.split(",")
+                    $.each(userArr,function (i){
+                        $("#speed_div").append(fn.examineSpeedContent(1,msgArr[i],timeArr[i],userArr[i]));
+                    });
+                }
+                //有拒绝的用户
+                if(fn.isExist(item.rejectUser)){
+                    const userArr = fn.getRealNameArr(item.rejectUser.split(","));
+                    const msgArr = item.rejectMsg.split(",")
+                    const timeArr = item.rejectTime.split(",")
+                    $.each(userArr,function (i){
+                        $("#speed_div").append(fn.examineSpeedContent(2,msgArr[i],timeArr[i],userArr[i]));
+                    });
+                }
+                //有正在审核的用户
+                if(fn.isExist(item.afootUser)){
+                    const userArr = fn.getRealNameArr(item.afootUser.split(","));
+                    $.each(userArr,function (i){
+                        $("#speed_div").append(fn.examineSpeedContent(0,"","",userArr[i]));
+                    });
+                }
+                //带审核审核的用户
+                if(fn.isExist(item.exPersonnelStr)){
+                    const userArr = fn.getRealNameArr(item.exPersonnelStr.split(","));
+                    $.each(userArr,function (i){
+                        $("#speed_div").append(fn.examineSpeedContent(0,"","",userArr[i]));
+                    });
+                }
+            }
+            , examineSpeedContent:function(status,msg,time,name){
+                const t = [];
+                t.push('<div class="oneNode">');
+                if(status==0) {
+                    t.push('   <div class="check check-warning">待审</div><div class="tag-boder"><div class="tag"></div></div>');
+                }else if(status==1){
+                    t.push('   <div class="check check-success">通过</div><div class="tag-boder"><div class="tag"></div></div>');
+                }else if(status==2){
+                    t.push('   <div class="check check-danger">驳回</div><div class="tag-boder"><div class="tag"></div></div>');
+                }
+                t.push('    <div class="NodeDetail">');
+                t.push('       <div class="NodeDetail-title">');
+                if(status==0){
+                    t.push('            <img src="../../views/transaction/images/headImg2.png"/>');
+                }else if(status==1){
+                    t.push('            <img src="../../views/transaction/images/headImg1.png"/>');
+                }else if(status==2){
+                    t.push('            <img src="../../views/transaction/images/headImg3.png"/>');
+                }
+                t.push('            <div class="details">');
+                t.push('                <h4>'+name+'</h4>');
+                t.push('            </div>');
+                t.push('        </div>');
+                t.push('        <div class="NodeDetail-content">');
+                t.push('            <span class="badge">审批意见:</span>');
+                if(msg){
+                    t.push('           <p>'+msg+'</p>');
+                }
+                t.push('       </div>');
+                t.push('        <div class="NodeDetail-footer">');
+                if(time){
+                    t.push('            <span>'+time+'</span>');
+                }
+                t.push('        </div>');
+                t.push('    </div>');
+                t.push('</div>');
+                return t.join(' ');
+            }
+            , examine:function(item){
+                $('#examine-form')[0].reset();//清空表单
+                form.val('examine-form', {approvalId:item.approvalId});//表单赋值
+                admin.popup({
+                    type: 1
+                    , title: '审批处理'
+                    , area: '100'
+                    , content: $('#examine-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(examine-submit)', function (data) {
+                            fn.examineSave(new FormData(document.getElementById("examine-form")), function () {
+                                layer.close(index);
+                                tableRender.reload();
+                            });
+                        });
+                        $('#examine-submit').trigger('click');
+                    }
+                });
+            }
+            , examineSave: function (data, fn) {
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../transaction/approval/examine_save.json'
+                        , type: 'post'
+                        , data: data
+                        , cache: false
+                        , processData: false
+                        , contentType: false
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            tableRender.reload();
+                            if (data.success) {
+                                typeof fn === 'function' && fn();
+                            }
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                }
+        };
+        const orderRender = table.render({
+            id: 'order-table'
+            , elem: '#order-table'
+            , toolbar: '#order-toolbar'
+            , url: null
+            , data : []
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120,hide: true}
+                    , {field: 'orderName', title: '订单名称', minWidth: 100}
+                    , {field: 'createUser', title: '投放用户', width: 100}
+                    , {field: 'materialUrl', title: '物料内容',align: 'center',width: 200,templet:function (d) {
+                        return rowShow(d);
+                    }}
+                    , {field: 'startTime', title: '投放时间', width: 200, align: 'center',templet:function (d) {return fn.getLaunchDate(d)}}
+                    // , {title: '操作', align: 'center', toolbar: '#order-tool', width: 100,fixed:'right'}
+                ]
+            ]
+        });
+        const table1SelectRender = tableSelect.render({
+            elem: '#icon1',
+            checkedKey: 'id',
+            searchKey: 'username',
+            searchPlaceholder: '用户名称搜索',
+            table: {
+                url: '../../admin/user/all/sys_list.json',
+                cols: [
+                    [
+                        {type: 'checkbox'}
+                        , {field: 'username', title: '用户名称'}
+                        , {field: 'mobile', title: '手机号码'}
+                    ]
+                ]
+                , request: {
+                    pageName: 'page',
+                    limitName: 'limit'
+                }
+                ,parseData : function(res) { //res
+                    var result =  {
+                        "code" : res.code,
+                        "msg" : res.message,
+                        "count" : res.total,
+                        "data" : res.data
+                    }
+                    return result;
+                }
+            },
+            done: function (elem, data) {
+                const check = data.data;
+                check.forEach(function(element) {
+                    fn.getList(ccPersonnel,element.username);
+                });
+                tagObj1.clearData();
+                tagObj1 = inputTag.render({
+                    elem: '.tag1',
+                    data: ccPersonnel,
+                    theme: ['fairy-bg-blue'],
+                    onChange: function (data, value, type) {
+                        // $('#tag1').val(JSON.stringify(data));
+                    }
+                });
+            }
+        })
+        const table2SelectRender = tableSelect.render({
+            elem: '#icon2',
+            checkedKey: 'id',
+            searchKey: 'username',
+            searchPlaceholder: '用户名称搜索',
+            table: {
+                url: '../../admin/user/all/sys_list.json',
+                cols: [
+                    [
+                        {type: 'radio'}
+                        , {field: 'username', title: '用户名称'}
+                        , {field: 'mobile', title: '手机号码'}
+                    ]
+                ]
+                , request: {
+                    pageName: 'page',
+                    limitName: 'limit'
+                }
+                ,parseData : function(res) { //res
+                    var result =  {
+                        "code" : res.code,
+                        "msg" : res.message,
+                        "count" : res.total,
+                        "data" : res.data
+                    }
+                    return result;
+                }
+            },
+            done: function (elem, data) {
+                const check = data.data;
+                check.forEach(function(element) {
+                    fn.getList(exPersonnel,element.username);
+                });
+                tagObj2.clearData();
+                tagObj2 = inputTag.render({
+                    elem: '.tag2',
+                    data: exPersonnel,
+                    theme: ['fairy-bg-red'],
+                    onChange: function (data, value, type) {
+                        //$('#tag2').val(JSON.stringify(data));
+                    }
+                });
+            }
+        })
+        $('#icon3').on('click', function () {
+            $('#approval-file-form')[0].reset();
+            form.val('approval-file-form', {approvalId:approvalId});
+            document.getElementById('approval-file').click();
+        });
+        const orderSelectRender = tableSelect.render({
+            elem: '#orderName_from',
+            checkedKey: 'orderId',
+            searchKey: 'orderName',
+            searchPlaceholder: '用户名称搜索',
+            table: {
+                url: '../../transaction/contract/order_list.json'
+                , cols: [
+                    [
+                        {type: 'radio', title: ''}
+                        , {field: 'orderId', title: '订单号', width: 200, hide: true}
+                        , {field: 'orderName', title: '订单名称', minWidth: 150}
+                        , {field: 'materialUrl', title: '物料内容',align: 'center',width: 150,templet:function (d) {
+                            return rowShow(d);
+                        }}
+                        , {field: 'startTime', title: '投放时间', align: 'center',width: 200, templet: function (d) {return fn.getLaunchDate(d)}}
+                    ]
+                ]
+                , request: {
+                    pageName: 'page',
+                    limitName: 'limit'
+                }
+                ,parseData : function(res) { //res
+                    var result =  {
+                        "code" : res.code,
+                        "msg" : res.message,
+                        "count" : res.total,
+                        "data" : res.data
+                    }
+                    return result;
+                }
+            },
+            done: function (elem, data) {
+                const check = data.data;
+                check.forEach(function(element) {
+                    $('#orderName_from').val(element.orderName);
+                    $('#orderId_from').val(element.orderId);
+                });
+            }
+        })
+        const tableRender = table.render({
+            id: 'approval-table'
+            , elem: '#approval-table'
+            , toolbar: '#approval-toolbar'
+            , url: '../../transaction/approval/involved_list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'approvalId', title: '审批Id', width: 120, hide: true}
+                    , {field: 'createUser', title: '发起人',width: 120}
+                    , {field: 'approvalTitle', title: '审批主题',width: 150}
+                    , {field: 'approvalType', title: '审批类型',width: 120}
+                    , {field: 'orderName', title: '关联订单',width: 150,templet:'#order-tpl'}
+                    , {field: 'approvalContent', title: '审批内容'}
+                    , {field: 'approvalStatus', title: '审批状态', width: 100,align: 'center',templet:'#status-tpl'}
+                    , {field: 'createTime', title: '创建时间', width: 170, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#approval-tool', width: 200}
+                ]
+            ]
+        });
+        document.getElementById("approval-file").onchange=function(){
+            //1 创建文件读取对象
+            var reader=new FileReader();
+            //文件存储在file表单元素的files属性中，它是一个数组
+            //没有返回值，但是读取完毕后，将读取结果存储在对象的result中
+            var fil = document.getElementById("approval-file").files[0];
+            reader.readAsDataURL(fil);
+            //当读取成功后触发
+            reader.onload=function(){
+                form.on('submit(approval-file-submit)', function (data) {
+                    fn.approvalFileSave(new FormData(document.getElementById("approval-file-form")), function () {
+                        fn.getList(fileNames,fil.name);
+                        tagObj3.clearData();
+                        tagObj3 = inputTag.render({
+                            elem: '.tag3',
+                            data: fileNames,
+                            theme: ['fairy-bg-green']
+                        });
+                    });
+                });
+                $('#approval-file-submit').trigger('click');
+            };
+        };
+        //绑定工具栏事件
+        table.on('toolbar(approval-table)', function (obj) {
+            const items = table.checkStatus('approval-table').data;
+            if(obj.event === 'edit-toolbar'||obj.event === 'del-toolbar'||obj.event ==='examine-toolbar'){
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                }else{
+                    if(obj.event === 'edit-toolbar'){
+                        fn.edit(items[0]);
+                    }else if(obj.event === 'del-toolbar'){
+                        fn.del(items[0]);
+                    }else if(obj.event === 'examine-toolbar'){
+                        fn.examine(items[0]);
+                    }
+                }
+            } else if (obj.event === 'add-toolbar') {
+                fn.edit();
+            } else if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(approval-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'annexShow-tool') {
+                fn.annexShow(item);
+            } else if (obj.event === 'speed-tool') {
+                fn.examineSpeedShow(item);
+            } else if(obj.event ==='order-info'){
+            fn.orderInfoOpen(item);
+        }
+        });
+        table.on('toolbar(order-table)', function (obj) {
+            if (obj.event === 'refresh-toolbar') {
+                orderRender.reload();
+            }
+        });
+        $('#query-field').on('click', function () {
+            fn.query();
+        });
+        approvalType.forEach(function(element) {
+            $('#approvalType_form').append(new Option(element, element));
+            $('#approvalType_query').append(new Option(element, element));
+        });
+        form.render("select");
+    });
+</script>
+</body>
+</html>

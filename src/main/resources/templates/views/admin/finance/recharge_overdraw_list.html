@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            透支设置
+            <a id="fieldQuery" href="javascript:" class="layui-a-tips" style="display: none;">更多查询条件</a>
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">用户名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_username" class="layui-input" placeholder="用户名称">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">用户类型</label>
+                    <div class="layui-input-inline">
+                        <select name="s_user_type"  id="s_user_type">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">透支状态</label>
+                    <div class="layui-input-inline">
+                        <select  id="s_overdraft_status">
+                            <option value="">全部</option>
+                            <option value="0">否</option>
+                            <option value="1">是</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">审核状态</label>
+                    <div class="layui-input-inline">
+                        <select  id="s_overdraft_verify_status">
+                            <option value="">全部</option>
+                            <option value="0">待审</option>
+                            <option value="1">通过</option>
+                            <option value="2">拒绝</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="logger-table" lay-filter="logger-table"></table>
+            <script type="text/html" id="logger-toolbar">
+                <div th:if="${userType == '12'}">
+                    <div class="layui-btn-group">
+                        <button class="layui-btn layui-btn-sm " lay-event="set-toolbar">
+                            <i class="layui-icon">&#xe716;</i>申请
+                        </button>
+                        <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                            <i class="layui-icon">&#xe669;</i>刷新
+                        </button>
+                    </div>
+                </div>
+                <div th:unless="${userType == '12'}">
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="logger-tool">
+                <div th:if="${userType == '4'}">
+                    <div class="layui-btn-group">
+                        <button class="layui-btn layui-btn-xs" lay-event="info-tool">
+                            <i class="layui-icon">&#xe60a;</i>账户信息
+                        </button>
+                        <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="verify-tool">
+                            <i class="layui-icon">&#xe642;</i>审核
+                        </button>
+                    </div>
+                </div>
+                <div th:unless="${userType == '4'}">
+                    <button class="layui-btn layui-btn-xs" lay-event="info-tool">
+                        <i class="layui-icon">&#xe60a;</i>账户信息
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="userType-tpl">
+                {{# if(d.userType =='1'){ }}
+                <span class="layui-badge layui-bg-orange">{{ d.userTypeExplain }}</span>
+                {{# }else if(d.userType =='2'){ }}
+                <span class="layui-badge layui-bg-blue">{{ d.userTypeExplain }}</span>
+                {{# }else{ }}
+                <span class="layui-badge layui-bg-green">{{ d.userTypeExplain }}</span>
+                {{# } }}
+            </script>
+            <script type="text/html" id="overdraft-status-tpl">
+                {{# if(d.overdraftStatus =='1'){ }}
+                <span class="layui-badge layui-bg-blue">{{ '是'}}</span>
+                {{# }else if(d.overdraftStatus =='0'){ }}
+                <span class="layui-badge layui-bg-red">{{ '否'}}</span>
+                {{# } }}
+            </script>
+            <script type="text/html" id="verify-status-tpl">
+                {{# if(d.overdraftVerifyStatus =='2'){ }}
+                <span class="layui-badge layui-bg-red">{{ '拒绝' }}</span>
+                {{# }else if(d.overdraftVerifyStatus =='1'){ }}
+                <span class="layui-badge layui-bg-blue">{{ '通过'}}</span>
+                {{# }else if(d.overdraftVerifyStatus =='0'){ }}
+                <span class="layui-badge layui-bg-orange">{{ '待审' }}</span>
+                {{# }else{ }}
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+
+<form class="layui-form" id="recharge-form" lay-filter="recharge-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">用户名称</label>
+        <div class="layui-input-block">
+            <input id="userId" name="userId" hidden/>
+            <input id="type" name="type" hidden/>
+            <input type="text" id="userName" name="userName" lay-verify="required" placeholder="请输入用户名称" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>金&nbsp;&nbsp;额</label>
+        <div class="layui-input-block">
+            <input type="text" id="totalAmount" name="totalAmount" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" lay-verify="required|number"  placeholder="请输入充值金额" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="recharge-submit" id="recharge-submit" value="确认">
+    </div>
+</form>
+<form class="layui-form" id="password-form" lay-filter="password-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">账户密码</label>
+        <div class="layui-input-block">
+            <input type="password" id="passWord" name="passWord" lay-verify="required" placeholder="请输入原密码" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="password-submit" id="password-submit" value="确认">
+    </div>
+</form>
+<form class="layui-form" id="finance-count-form" lay-filter="finance-count-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>开户行</label>
+        <div class="layui-input-block">
+            <input type="text" name="bankName" id="bankNameId"  autocomplete="off"
+                   class="layui-input" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>开户行账户</label>
+        <div class="layui-input-block">
+            <input type="text" name="bankNo" id="bankNoId" autocomplete="off"
+                   class="layui-input" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>单位名称</label>
+        <div class="layui-input-block">
+            <input type="text" name="financeCompany" id="financeComp    anyId"  autocomplete="off"
+                   class="layui-input"   disabled>
+        </div>
+    </div>
+</form>
+<form class="layui-form" id="overdraft-form" lay-filter="overdraft-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>是否透支</label>
+        <div class="layui-input-block">
+            <input  name="id" hidden/>
+            <input  name="overdraftType" hidden/>
+            <select name='overdraftStatus' id='overdraftStatus' lay-filter="overdraftStatus" lay-verify="required">
+                <option value="0">否</option>
+                <option value="1">是</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>透支额度</label>
+        <div class="layui-input-block">
+            <input type="text" name="overdraftAmount" id='overdraftAmount' onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" autocomplete="off"
+                   class="layui-input" lay-verify="required|number">
+        </div>
+    </div>
+    <div class="layui-form-item" id="verifyStatusDiv">
+        <label class="layui-form-label"><span style="color: red">*</span>审核状态</label>
+        <div class="layui-input-block">
+            <select name='overdraftVerifyStatus' disabled id='overdraftVerifyStatus'>
+                <option value="0" selected>待审</option>
+                <option value="1">通过</option>
+                <option value="2">拒绝</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="overdraft-submit" id="overdraft-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/admin/js/finance_recharge_overdraw_info.js}"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart>
+    <div class="weui-tab">
+    <div class="weui-navbar">
+        <div class="navbar-title">
+            <a href="mine.html"><i class="icon-return"></i></a>
+            <span>企业资质</span>
+        </div>
+    </div>
+    <div class="weui-tab__panel">
+        <!-- 开票信息开始-->
+        <div class="weui-cells__title">资质信息</div>
+        <div class="weui-cells weui-cells_form" id = "doubleLinePicker">
+            <form id = "qualification_form">
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">公司名称</label></div>
+                    <div class="weui-cell__bd">
+                        <input type="text" id="businessLicenseUrl" name="businessLicenseUrl" style="display: none">
+                        <input id="id" name="id" class="weui-input"  style="display: none">
+                        <input id="company" name="company" class="weui-input" type="text" placeholder="请输入公司名称" emptytips="公司名称不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">行业类型</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="type" name="type" class="weui-input" type="text" placeholder="请输入行业类型" emptytips="行业类型不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">公司简介</label></div>
+                    <div class="weui-cell__bd">
+                        <textarea id = "shortName",name = "shortName" class="weui-textarea" placeholder="请输入文本" rows="4" emptytips="公司简介不能为空" required></textarea>
+                        <div class="weui-textarea-counter"><span id = 'text-count'>0</span>/65</div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!-- 开票信息结束-->
+        <div class="weui-cells__title">资质图片</div>
+        <div class="weui-cells weui-cells_form" >
+            <div class="weui-cell" id="uploader">
+                <div class="weui-cell__bd">
+                    <div class="weui-uploader">
+                        <div class="weui-uploader__bd">
+                            <ul class="weui-uploader__files" id="uploaderFiles">
+                            </ul>
+                            <div class="weui-uploader__input-box">
+                                <input id="uploaderInput" class="weui-uploader__input" type="file" multiple="" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="weui-cells__title">审核结果</div>
+        <div class="weui-cells">
+            <div class="weui-cell">
+                   <div class="weui-cell__hd"><label class="weui-label">审核状态</label></div>
+                    <div class="weui-cell__bd">
+                        <input id = "status" name="status" class="weui-input" type="text" readonly>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">审核意见</label></div>
+                    <div class="weui-cell__bd">
+                        <input id = "verifyReason" name="verifyReason" class="weui-input" type="text" readonly>
+                    </div>
+                </div>
+        </div>
+        <div style = "margin:20px">
+            <a id= 'bt_update' class="weui-btn weui-btn_primary">更新</a>
+        </div>
+        <div class="weui-footer">
+            <p class="weui-footer__links">
+                <a href="javascript:void(0);" class="weui-footer__link">河北三川科技有限公司 版权所有</a>
+            </p>
+            <p class="weui-footer__text">Copyright &copy; 2004-2022 hebsckj.com</p>
+        </div>
+    </div>
+</div>
+<script type="text/javascript" th:src="@{/views/yitou/js/zepto.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/main.js}"></script>
+<script>
+    $('#shortName').on('input', function(){
+        var text = $(this).val();
+        var len = text.length;
+        $('#text-count').text(len);
+        if(len > 65){
+            $('#shortName').val(text.substring(0,65));
+            $('#text-count').text(65);
+        }
+    });
+    $('#bt_update').on('click', function () {
+        fn.update();
+    });
+    var saveflag = true;
+    weui.uploader('#uploader', {
+        url: '../../uploadQualification',
+        auto: true, //关闭自动上传
+        type: 'file',
+        fileVal: 'file',
+        compress: {
+            compress:false,//不压缩
+            width: 1600,
+            height: 1600,
+            quality: .8
+        },
+        onBeforeQueued: function(files) {
+            if(["image/jpg", "image/jpeg", "image/png", "image/gif"].indexOf(this.type) < 0){
+                weui.alert('请上传图片');
+                return false; // 阻止文件添加
+            }
+            if(this.size > 10 * 1024 * 1024){
+                weui.alert('请上传不超过10M的图片');
+                return false;
+            }
+        },
+        onBeforeSend: function(data, headers){
+            $.extend(data, {});
+            loading = weui.loading("正在上传");
+            $('#uploaderFiles').empty();
+        },
+        onSuccess: function (ret) {
+            loading.hide();
+            if(ret.code == 1001){
+                location.href = './login.html';
+            }
+            if(ret.code==0){
+                $('#businessLicenseUrl').val(ret.message);
+                $("#uploaderFiles").append(fn.getContent(ret.message));
+            }else{
+                weui.topTips(ret.message, {
+                    duration: 3000,
+                    callback:function(){ location.reload();}
+                });
+            }
+        },
+        onError: function(err){
+            loading.hide();
+        }
+    })
+
+    $('#uploaderFiles').on('click', function (e) {
+        fn.preview(e);
+    });
+
+
+    var fn = {
+        preview:function(e){
+            var target = e.target;
+            while(!target.classList.contains('weui-uploader__file') && target){
+                target = target.parentNode;
+            }
+            if(!target){
+                return;
+            }
+            var url = target.getAttribute('style') || '';
+            if(url){
+                url = url.match(/url\((.*?)\)/)[1].replace(/"/g, '');
+            }
+            var gallery = weui.gallery(url, {
+                onDelete: function(){
+
+                }
+            });
+        }
+        ,infoInit:function (){
+            $.ajax({
+                url: "../../ad/qualification/queryByUserId.json",
+                type: "get",
+                success: function (result) {
+                    console.log(result);
+                    if(result.data){
+                        saveflag = false;
+                        $('#id').val(result.data.id);
+                        $('#company').val(result.data.company);
+                        $('#type').val(result.data.type);
+                        $('#shortName').val(result.data.shortName);
+                        $('#businessLicenseUrl').val(result.data.businessLicenseUrl);
+                        $("#uploaderFiles").append(fn.getContent(result.data.businessLicenseUrl));
+                        $('#text-count').text(result.data.shortName.length);
+                        $('#verifyReason').val(result.data.verifyReason);
+                        if(status==0){
+                            $('#status').val("待审中");
+                        }else if(status==1){
+                            $('#status').val("审核通过");
+                        }else{
+                            $('#status').val("审核不通过");
+                        }
+                    }else{
+                        saveflag = true;
+                    }
+                }
+            });
+        }
+        ,getContent:function(data){
+            const t = [];
+            var url = '../../'+data;
+            t.push('<li class="weui-uploader__file" id="'+data+'" role="img" style="background-image: url('+encodeURI(url)+');">');
+            t.push('</li>');
+            return t.join(' ');
+        }
+        ,getData:function(){
+            return {id:$('#id').val(),company:$('#company').val(),type:$('#type').val(),shortName:$('#shortName').val(),businessLicenseUrl:$('#businessLicenseUrl').val()};
+        }
+        ,update:function(){
+            weui.form.validate('#qualification_form', function(error) {
+                if(!error) {
+                    Ajax('../../ad/qualification/'+(saveflag ? 'save.json' : 'edit.json'),(saveflag ? 'post' : 'put'),JSON.stringify(fn.getData()),'更新中',function (result){
+                        if(result.success){
+                            weui.toast('更新成功', {
+                                duration: 3000
+                            });
+                        }else{
+                            weui.topTips('错误码：'+result.code+","+result.message, 3000);
+                        }
+                    });
+                }
+            });
+        }
+    }
+    fn.infoInit();
+</script>
+</body>

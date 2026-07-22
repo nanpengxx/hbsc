@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/static/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            开票申请
+            <a id="fieldQuery" href="javascript:" class="layui-a-tips" style="display: none;">更多查询条件</a>
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">日期范围</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="s_create_time" readonly placeholder="请选择查询日志的日期范围">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">用户名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_username" class="layui-input" placeholder="用户名称">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">发票抬头</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_invoice_title" class="layui-input" placeholder="发票抬头">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">发票税号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_tax_number" class="layui-input" placeholder="发票税号">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">审核状态</label>
+                    <div class="layui-input-inline">
+                        <select id='s_audit_status'>
+                            <option value="">全部</option>
+                            <option value="0">待审</option>
+                            <option value="1">通过</option>
+                            <option value="2">拒绝</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">开具状态</label>
+                    <div class="layui-input-inline">
+                        <select id='s_invocing_status'>
+                            <option value="">全部</option>
+                            <option value="0">待开票</option>
+                            <option value="1">已开票</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                    <button id="down-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe601;</i>导出
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="invoice-table" lay-filter="invoice-table"></table>
+            <script type="text/html" id="invoice-toolbar">
+                <div th:if="${userType == '1'||userType=='2'}">
+                    <div class="layui-btn-group">
+                        <button class="layui-btn layui-btn-sm" lay-event="apply-toolbar">
+                            <i class="layui-icon">&#xe624;</i>申请
+                        </button>
+                        <button class="layui-btn layui-bg-blue layui-btn-sm" lay-event="edit-toolbar">
+                            <i class="layui-icon">&#xe642;</i>编辑
+                        </button>
+                        <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                            <i class="layui-icon">&#xe640;</i>删除
+                        </button>
+                        <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                            <i class="layui-icon">&#xe669;</i>刷新
+                        </button>
+                    </div>
+                </div>
+                <div th:unless="${userType == '1'||userType=='2'}">
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="invoice-tool">
+                <div th:if="${userType == '10'||userType=='11'||userType=='12'}">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="audit-tool">
+                        <i class="layui-icon">&#xe642;</i>审核
+                    </button>
+                </div>
+                <div th:if="${userType == '5'}">
+                    <div class="layui-btn-group">
+                        <button class="layui-btn layui-btn-xs" lay-event="invoicing-status-tool">
+                            <i class="layui-icon">&#xe63c;</i>开票状态
+                        </button>
+                        <button class="layui-btn layui-btn-xs layui-border-purple" lay-event="invoicing-tool">
+                            <i class="layui-icon">&#xe656;</i>开票
+                        </button>
+                    </div>
+                </div>
+                <div th:unless="${userType == '10'||userType=='11'||userType=='12'||userType=='5'}">
+                    <div class="layui-btn-group">
+                        <button class="layui-btn layui-btn-normal layui-btn-xs  layui-btn-disabled">
+                            <i class="layui-icon">&#xe642;</i>审核
+                        </button>
+                        <button class="layui-btn layui-btn-xs layui-btn-disabled">
+                            <i class="layui-icon">&#xe63c;</i>开票状态
+                        </button>
+                        <button class="layui-btn layui-btn-xs layui-btn-disabled">
+                            <i class="layui-icon">&#xe656;</i>开票
+                        </button>
+                    </div>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<form class="layui-form layui-from-pane" id="apply-form" lay-filter="apply-form" action=""
+      style="display: none;width: 400px;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票类型</label>
+        <div class="layui-input-block">
+            <select name='invoiceType' lay-filter="invoiceType" lay-verify="required">
+                    <option value="个人">个人</option>
+                    <option value="企业">企业</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票抬头</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <input type="text" class="layui-input" name="invoiceTitle" lay-verify="required">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票税号</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="taxNumber" lay-verify="required">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">开票金额</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="invoiceAmount" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" lay-verify="required">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">联系地址</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="contactAddress">
+        </div>
+    </div>
+    <div class="layui-form-item">
+
+        <label class="layui-form-label">联系电话</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="contactPhone">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">开户银行</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="bankName">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">银行账户</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="bankAccount">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">备注信息</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="remarks">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="apply-submit" id="apply-submit" value="确认">
+    </div>
+</form>
+
+<form class="layui-form layui-from-pane" id="audit-form" lay-filter="audit-form" action=""
+      style="display: none;width: 400px;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票抬头</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="auditId" name="id" class="layui-input">
+            <input type="text" class="layui-input" name="invoiceTitle" lay-verify="required" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票税号</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="taxNumber" lay-verify="required" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票金额</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="invoiceAmount" lay-verify="required" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">审核状态</label>
+        <div class="layui-input-block">
+            <select name='auditStatus' lay-filter="auditStatus" lay-verify="required">
+                <option value="1">通过</option>
+                <option value="2">拒绝</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">审核信息</label>
+        <div class="layui-input-block">
+            <textarea name="auditInfo" class="layui-textarea"></textarea>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="audit-submit" id="audit-submit" value="确认">
+    </div>
+</form>
+
+<form class="layui-form layui-from-pane" id="invoicing-status-form" lay-filter="invoicing-status-form" action=""
+      style="display: none;width: 400px;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票抬头</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="invoicingId" name="id" class="layui-input">
+            <input type="text" class="layui-input" name="invoiceTitle" lay-verify="required" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票税号</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="taxNumber" lay-verify="required" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票金额</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="invoiceAmount" lay-verify="required" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">开票状态</label>
+        <div class="layui-input-block">
+            <select name='invoicingStatus' lay-filter="invoicingStatus" lay-verify="required">
+                <option value="0">待开票</option>
+                <option value="1">已开票</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="invoicing-status-submit" id="invoicing-status-submit" value="确认">
+    </div>
+</form>
+<script type="text/html" id="audit-status-tpl">
+    {{# if(d.auditStatus === '0'){ }}
+    <span class="layui-badge layui-bg-orange">{{'待审'}}</span>
+    {{# }else if(d.auditStatus === '1'){ }}
+    <span class="layui-badge layui-bg-blue">{{'通过'}}</span>
+    {{# }else if(d.auditStatus === '2'){ }}
+    <span class="layui-badge layui-bg-red">{{'拒绝'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="userType-tpl">
+    {{# if(d.userType =='1'){ }}
+    <span class="layui-badge layui-bg-orange">{{ d.userTypeExplain }}</span>
+    {{# }else if(d.userType =='2'){ }}
+    <span class="layui-badge layui-bg-blue">{{ d.userTypeExplain }}</span>
+    {{# }else{ }}
+    <span class="layui-badge layui-bg-green">{{ d.userTypeExplain }}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="invoicing-status-tpl">
+    {{# if(d.invoicingStatus =='0'){ }}
+    <span class="layui-badge layui-bg-orange">{{'待开票'}}</span>
+    {{# }else if(d.invoicingStatus =='1'){ }}
+    <span class="layui-badge layui-bg-blue">{{'已开票'}}</span>
+    {{# } }}
+</script>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/module/invoice/invoice.js}"></script>
+</body>
+</html>
+
+

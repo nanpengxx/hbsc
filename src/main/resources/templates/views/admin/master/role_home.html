@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-sm5">
+            <div class="layui-card">
+                <div class="layui-card-header">角色</div>
+                <div class="layui-card-body">
+                    <table class="layui-hide" id="role-table" lay-filter="role-table"></table>
+                    <script type="text/html" id="role-toolbar">
+                        <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                            <i class="layui-icon">&#xe669;</i>刷新
+                        </button>
+                    </script>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-sm7">
+            <div class="layui-card">
+                <div class="layui-card-header">菜单</div>
+                <div class="layui-card-body">
+                    <table class="layui-hide" id="home-table" lay-filter="home-table"></table>
+                    <script type="text/html" id="home-toolbar">
+                        <div class="layui-btn-group">
+                            <button class="layui-btn layui-btn-sm" lay-event="save-toolbar">
+                                <i class="layui-icon">&#xe654;</i>保存
+                            </button>
+                            <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                                <i class="layui-icon">&#xe669;</i>刷新
+                            </button>
+                        </div>
+                        <div class="layui-btn-group">
+                            <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="fold-toolbar">
+                                <i class="layui-icon">&#xe66b;</i>折叠
+                            </button>
+                            <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="expand-toolbar">
+                                <i class="layui-icon">&#xe668;</i>展开
+                            </button>
+                        </div>
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'treeTable'], function () {
+        const admin = layui.admin;
+        const layer = layui.layer;
+        const treeTable = layui.treeTable;
+        const fn = {
+            save: function (item) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../admin/role/home/save.json'
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: 'post'
+                    , data: JSON.stringify(item)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        if (data.success) {
+                            roleRender.reload();
+                            homeRender.reload();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , roleId: 0
+            , homeId: []
+        };
+        const roleRender = treeTable.render({
+            id: 'role-table'
+            , elem: '#role-table'
+            , toolbar: '#role-toolbar'
+            , url: '../../admin/role/list.json'
+            , defaultToolbar: []
+            , tree: {
+                iconIndex: -1
+                , idName: 'id'
+                , childName: 'children'
+                , getIcon: function () {
+                    return '<i class="layui-icon layui-icon-triangle-r"></i>';
+                }
+            }
+            , parseData: function (data) {
+                return {
+                    "code": data.code
+                    , "msg": data.message
+                    , "count": data.total
+                    , "data": data.data
+                };
+            }
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'roleName', title: '角色名称', width: 160}
+                    , {field: 'roleExplain', title: '角色说明'}
+                ]
+            ]
+            , done: function () {
+                roleRender.setChecked([fn.roleId]);
+            }
+        });
+        const homeRender = treeTable.render({
+            id: 'home-table'
+            , elem: '#home-table'
+            , toolbar: '#home-toolbar'
+            , url: '../../admin/menu/list.json'
+            , defaultToolbar: []
+            , tree: {
+                iconIndex: 1
+                , idName: 'id'
+                , childName: 'children'
+                , getIcon: function (d) {
+                    return '<i class="' + d.iconCls + '"></i>';
+                }
+            }
+            , parseData: function (data) {
+                return {
+                    "code": data.code
+                    , "msg": data.message
+                    , "count": data.total
+                    , "data": data.data
+                };
+            }
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'checkbox', title: ''}
+                    , {field: 'title', title: '菜单标题', width: 160}
+                    , {field: 'address', title: '菜单地址'}
+                ]
+            ]
+            , done: function () {
+                //menuRender.expandAll();
+                homeRender.setChecked(fn.homeId);
+            }
+        });
+        treeTable.on('toolbar(role-table)', function (obj) {
+            if (obj.event === 'refresh-toolbar') {
+                roleRender.reload();
+            }
+        });
+        treeTable.on('checkbox(role-table)', function (obj) {
+            console.log(obj);
+            homeRender.removeAllChecked();
+            fn.roleId = obj.data.id;
+            if(obj.data.homeId){
+                const tempHome = [];
+                tempHome.push(obj.data.homeId);
+                fn.homeId = tempHome;
+            }else {
+                fn.homeId = [];
+            }
+            homeRender.setChecked(fn.homeId);
+        });
+
+        treeTable.on('toolbar(home-table)', function (obj) {
+            if (obj.event === 'save-toolbar') {
+                const roleHome = {id: null, homeId: null};
+                const role = roleRender.checkStatus();
+                const home = homeRender.checkStatus();
+                if (role.length <= 0) {
+                    layer.msg("请选择一个角色！");
+                } else {
+                    //是否多选或者选择的不是页面
+                    if (home.length>2){
+                        layer.msg("只能选择一个页面作为首页!");
+                        return;
+                    }
+                    roleHome.id = role[0].id;
+                    roleHome.homeId = home[1].id;
+                    fn.save(roleHome);
+                }
+            } else if (obj.event === 'refresh-toolbar') {
+                homeRender.reload();
+            } else if (obj.event === 'expand-toolbar') {
+                homeRender.expandAll();
+            } else if (obj.event === 'fold-toolbar') {
+                homeRender.foldAll();
+            }
+        });
+    });
+</script>
+</body>
+</html>
+
+

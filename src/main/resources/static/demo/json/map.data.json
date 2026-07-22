@@ -1,0 +1,132 @@
+[
+  {
+    "name": "玖玖宾馆(同和地铁站店)",
+    "address": "广东省广州市白云区同宝路1号",
+    "point": {
+      "lng": 113.335230,
+      "lat": 23.210936
+    },
+    "hotel": {
+      "total": 21000,
+      "adImg": [
+        "img/d1.jpg",
+        "img/d2.jpg",
+        "img/d3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    }
+  },
+  {
+    "name": "OYO品呈主题酒店(同和地铁站店)",
+    "address": "广东省广州市白云区同和路452号",
+    "point": {
+      "lng": 113.336080,
+      "lat": 23.218309
+    },
+    "hotel": {
+      "total": 21000,
+      "adImg": [
+        "img/d1.jpg",
+        "img/d2.jpg",
+        "img/d3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    }
+  },
+  {
+    "name": "豪景宾馆",
+    "address": "广东省广州市白云区华园路98号附近",
+    "point": {
+      "lng": 113.260827,
+      "lat": 23.170021
+    },
+    "hotel": {
+      "total": 21000,
+      "adImg": [
+        "img/d1.jpg",
+        "img/d2.jpg",
+        "img/d3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    }
+  },
+  {
+    "name": "莺海宾馆",
+    "address": "广东省广州市白云区三元里大道1273号",
+    "point": {
+      "lng": 113.258493,
+      "lat": 23.187984
+    },
+    "hotel": {
+      "total": 21000,
+      "adImg": [
+        "img/d1.jpg",
+        "img/d2.jpg",
+        "img/d3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    }
+  },
+  {
+    "name": "阿信国际会所",
+    "address": "白云区齐富路98号阿信国际会所",
+    "point": {
+      "lng": 113.274296,
+      "lat": 23.200051
+    },
+    "hotel": {
+      "total": 21000,
+      "adImg": [
+        "img/d1.jpg",
+        "img/d2.jpg",
+        "img/d3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    }
+  }
+]

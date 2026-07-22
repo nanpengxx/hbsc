@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/swiper.min.css}" media="all">
+</head>
+<body ontouchstart>
+<div class="swiper-container">
+    <div class="swiper-wrapper">
+        <div class="swiper-slide">
+            <div class="swiper-zoom-container"><img src="../../views/yitou/images/s1.jpg"></div>
+        </div>
+        <div class="swiper-slide">
+            <div class="swiper-zoom-container"><img src="../../views/yitou/images/s2.jpg"></div>
+        </div>
+    </div>
+    <div class="swiper-pagination swiper-pagination-white"></div>
+    <div class="swiper-button-prev swiper-button-white"></div>
+    <div class="swiper-button-next swiper-button-white"></div>
+</div>
+<div class="weui-cells__title">登录</div>
+<form id = "loginFrom" class="weui-cells weui-cells__group_form">
+    <div class="weui-cell">
+        <div class="weui-cell__hd"><label class="weui-label">手机号</label></div>
+        <div class="weui-cell__bd">
+            <input name="mobile" id="mobile" class="weui-input" type="tel" placeholder="请输入手机号" emptytips="手机号不能为空" required>
+        </div>
+    </div>
+    <!--验证码开始-->
+    <div class="weui-cell weui-cell_vcode">
+        <div class="weui-cell__hd">
+            <label class="weui-label">人机验证</label>
+        </div>
+        <div class="weui-cell__bd">
+            <input name="captcha" id="captcha" class="weui-input" type="number" placeholder="输入验证码" emptytips="验证码不能为空" required>
+        </div>
+        <div class="weui-cell__ft" style="padding: 0px;height: 32px;width:104px">
+            <img id = 'login-captcha' style="height: 100%;width: 100%" src='../views/admin/captcha.jpg?t=' + (new Date).getTime()>
+        </div>
+    </div>
+    <!--验证码结束-->
+    <div class="weui-cell weui-cell_vcode">
+        <div class="weui-cell__hd">
+            <label class="weui-label">短信验证</label>
+        </div>
+        <div class="weui-cell__bd">
+            <input class="weui-input" type="number" id = "iphoneCode" name="iphoneCode" placeholder="短信验证码" emptytips="短信验证码不能为空" required>
+        </div>
+        <div class="weui-cell__ft">
+            <a class="weui-vcode-btn"><p id = 'iphoneYz'>获取验证码</p><p id = 'timeHtml' style="display: none">获取验证码</p></a>
+        </div>
+    </div>
+</form>
+<div class="weui-cells__tips">
+    <a class="weui-link weui-wa-hotarea" href="./register.html">没有账号，去注册</a>
+</div>
+<div class="weui-form__tips-area">
+    <label class="weui-agree weui-wa-hotarea">
+        <input id = 'checkStatus' type="checkbox" class="weui-agree__checkbox"/>
+        <span class="weui-agree__text">阅读并同意<a href="./clause.html">《相关条款》</a></span>
+    </label>
+</div>
+<div class="weui-form__opr-area">
+    <a id = "loginBtn" class="weui-btn weui-btn_primary">登录</a>
+</div>
+<div class="weui-footer weui-btn-area weui-footer_fixed-bottom">
+    <p class="weui-footer__links">
+        <a class="weui-footer__link">其他登录方式</a>
+    </p>
+    <p class="weui-footer__links content" style="padding-bottom: 10px">
+        <img id = "wxLogin" src="../../views/yitou/images/weixin_log.png" style="width: 40px;padding: 10px">
+        <img id = "baseLogin" src="../../views/yitou/images/base_logo.png" style="width: 45px;padding: 10px">
+    </p>
+    <p class="weui-footer__text">版权所有 © 2004-2022 河北三川科技有限公司 </p>
+</div>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/main.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/swiper.jquery.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/myjs/mobile_login.js}"></script>
+</body>
+</html>

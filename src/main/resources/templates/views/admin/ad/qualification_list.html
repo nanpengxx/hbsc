@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <style>
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            资质管理
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">用户名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_username" class="layui-input" placeholder="用户名称">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">资质状态</label>
+                    <div class="layui-input-inline">
+                        <select name="s_type" id="s_type">
+                            <option value="">全部</option>
+                            <option value="0">未审核</option>
+                            <option value="1">审核通过</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="qualification-table" lay-filter="qualification-table"></table>
+            <script type="text/html" id="qualification-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="verify-toolbar">
+                        <i class="layui-icon">&#xe679;</i>审核
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="qualification-tool">
+                <button class="layui-btn layui-btn-xs" lay-event="verify-tool">
+                    <i class="layui-icon">&#xe679;</i>审核
+                </button>
+            </script>
+            <script type="text/html" id="status-tpl">
+                {{# if(d.status == 1){ }}
+                <span class="layui-badge layui-bg-blue" >{{ d.statusExplain }}</span>
+                {{# }else if(d.status == 2){ }}
+                <span class="layui-badge layui-bg-orange" >{{ d.statusExplain }}</span>
+                {{# }else{ }}
+                <span class="layui-badge-rim" >{{ d.statusExplain }}</span>
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+
+<!-- 表单编辑 -->
+<form class="layui-form" id="qualification-form" lay-filter="qualification-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>公司简称</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <input type="text" id="shortName" name="shortName" lay-verify="required" placeholder="请输入公司简称"
+                   autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>公司名称</label>
+        <div class="layui-input-block">
+            <input type="text" id="company" name="company" placeholder="请输入公司名称" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>行业类型</label>
+        <div class="layui-input-block">
+            <input type="text" id="type" name="type" placeholder="请输入行业类型" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">资质照片</label>
+        <div class="layui-input-inline">
+            <input type="text" id="businessLicenseUrl" name="businessLicenseUrl" hidden>
+            <input type="text" name="file" id="file" lay-verify="false" placeholder="请上传图片" autocomplete="off"
+                   class="layui-input">
+        </div>
+        <button style="float: left;" type="button" class="layui-btn" id="layuiadmin-upload-qualifaction">上传图片</button>
+    </div>
+    <div id="verifyDiv" hidden>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><span style="color: #ff0000">*</span>审核状态</label>
+            <div class="layui-input-block">
+                <select id="status" name="status"></select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">审核信息</label>
+            <div class="layui-input-block">
+                <input type="text" id="verifyReason" name="verifyReason" placeholder="请输入审核信息" autocomplete="off"
+                       class="layui-input">
+            </div>
+        </div>
+    </div>
+
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="qualification-submit" id="qualification-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/ad/js/showImg.js}"></script>
+<script th:src="@{/views/ad/js/ad_qualification.js}"></script>
+</body>
+</html>
+
+

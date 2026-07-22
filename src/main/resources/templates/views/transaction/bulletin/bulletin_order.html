@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, order-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">数据看板
+            <!--    <a id="fieldQuery" href="javascript:;" class="layui-a-tips" style="display: none;">更多查询条件</a>
+            --></div>
+        <div class="layui-card-body">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">订单名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="orderName_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">审核状态</label>
+                    <div class="layui-input-inline">
+                        <select id="examineStatus_query" lay-filter="examineStatus_query"></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery">
+                    <label class="layui-form-label">支付状态</label>
+                    <div class="layui-input-inline">
+                        <select id="payStatus_query" lay-filter="payStatus_query"></select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="order-table" lay-filter="order-table"></table>
+            <script type="text/html" id="order-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="query-toolbar">
+                        <i class="layui-icon">&#xe615;</i>数据看板
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="order-tool">
+                <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="query-tool">
+                    <i class="layui-icon">&#xe629;</i>数据看板
+                </button>
+            </script>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="order-form" lay-filter="order-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>订单名称</label>
+        <div class="layui-input-block">
+            <input type="text" name="orderName" lay-verify="required" placeholder="请输入订单名称" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item" style="display: none">
+        <label class="layui-form-label">投放形式</label>
+        <div class="layui-input-block">
+            <input type="text" style="display: none" id="id" name="orderId" class="layui-input">
+            <select id="adsTypeId" name="adsType"></select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>投放日期</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" id="startTime" name="startTime" placeholder="请选择投放日期" lay-verify="required">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>物料</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="materialId" name="materialId" class="layui-input" lay-verify="required" readonly="readonly">
+            <input id="materialName" name="materialName" class="layui-input" lay-verify="required" readonly="readonly">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="order-submit" id="order-submit" value="确认">
+    </div>
+</form>
+<form class="layui-form" id="password-form" lay-filter="password-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">账户密码</label>
+        <div class="layui-input-block">
+            <input type="password" id="passWord" name="passWord" lay-verify="required" placeholder="请输入原密码" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="password-submit" id="password-submit" value="确认">
+    </div>
+</form>
+<script type="text/html" id="url-tpl">
+    {{# if(d.materialType === 1){ }}
+    <img lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">
+    {{# }else if(d.materialType === 2){ }}
+    <video lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">您的浏览器不支持播放该视频</video>
+    {{# }else{ }}
+    <p>未知！</p>
+    {{# } }}
+</script>
+<script type="text/html" id="url-tpl2">
+    {{# if(d.materialType === 1){ }}
+    <img lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">
+    {{# }else if(d.materialType === 2){ }}
+    <video lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">您的浏览器不支持播放该视频</video>
+    {{# }else{ }}
+    <p>未知！</p>
+    {{# } }}
+</script>
+<script type="text/html" id="examine-status-tpl">
+    {{# if(d.examineStatus === 0){ }}
+    <span class="layui-badge layui-bg-orange" >{{'待审'}}</span>
+    {{# }else if(d.examineStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue" >{{'通过'}}</span>
+    {{# }else if(d.examineStatus === 2){ }}
+    <span class="layui-badge layui-bg-red" >{{'拒绝'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim" >{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="pay-status-tpl">
+    {{# if(d.payStatus === 1){ }}
+    <span class="layui-badge layui-bg-red">{{'未支付'}}</span>
+    {{# }else if(d.payStatus === 2){ }}
+    <span class="layui-badge layui-bg-blue">{{'已支付'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+
+<script type="text/html" id="order-status-tpl">
+    {{# if(d.orderStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'正常'}}</span>
+    {{# }else if(d.orderStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'退款'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/tableSelect/tableSelect.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table', 'laydate'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        const tableSelect = layui.tableSelect;
+        var laydate = layui.laydate;
+
+        const fn = {
+            passWordOpen: function (item) {
+                $('#password-form')[0].reset();//清空表单
+                admin.popup({
+                    type: 1
+                    , title: '输入密码'
+                    , area: '100'
+                    , content: $('#password-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(password-submit)', function (data) {
+                            fn.passWordYZ(data.field, function () {
+                                layer.close(index);
+                                fn.paySave(item);
+                            });
+                        });
+                        $('#password-submit').trigger('click');
+                    }
+                });
+            }
+            , passWordYZ: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/order/password.json'
+                    , dataType: 'json'
+                    , type: 'post'
+                    , data: {passWord: this.getValue('#passWord')}
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , payOpen: function (item) {
+                layer.open({
+                    type: 1
+                    , title: false //不显示标题栏
+                    , closeBtn: true
+                    , area: '300px;'
+                    , shade: 0.8
+                    , id: 'LAY_layuipro' //设定一个id，防止重复弹出
+                    , btn: ['确认支付', '再等一等']
+                    , btnAlign: 'c'
+                    , moveType: 1 //拖拽模式，0或者1
+                    , content: '<div style="padding: 50px; line-height: 22px; background-color: #393D49; color: #fff; font-weight: 300;">支付金额：' + fn.payMoney(item) + '</div>'
+                    , yes: function (index, layero) {
+                        //关闭，弹出密码验证
+                        layer.close(index);
+                        //输入密码
+                        fn.passWordOpen(item, function () {
+                            layer.close(index);
+                        });
+                    }
+                });
+            }
+            , paySave: function (item, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/order/pay.json'
+                    , dataType: 'json'
+                    , type: 'put'
+                    , data: {orderId: item.orderId}
+                    , success: function (data) {
+                        layer.close(load);
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                            tableRender.reload();
+                        }
+                        layer.msg(data.message);
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , format: function (num) {
+                return (num + '').replace(/(\d{1,3})(?=(\d{3})+(?:$|\.))/g, '$1,');
+            },
+            payMoney: function (item) {
+                //如果折扣未审核，支付金额为，订单金额
+                if (item.discountStatus !== 1) {
+                    return this.format(item.theoryMoney);
+                } else {
+                    return this.format(item.payMoney);
+                }
+            }
+            , dump: function (item) {
+                $('#id').val(0);
+                if (item) {
+                    form.val('order-form', item);//表单赋值
+                } else {
+                    $('#order-form')[0].reset();//清空表单
+                }
+            }
+            , timeInit: function () {
+                laydate.render({
+                    elem: '#startTime'
+                    , range: true
+                    , trigger: 'click'
+                });
+            }
+            , getMoney: function (val) {
+                if (val.payMoney) {
+                    return this.format(val.payMoney);
+                } else {
+                    return this.format(val.theoryMoney);
+                }
+            }
+            , getLaunchDate: function (item) {
+                return item.startTime + ' ~ ' + item.endTime;
+            }
+            , adsTypeInit: function () {
+                admin.req({
+                    url: '../../resource/adsType/root.json'
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (data) {
+                        if (data.success) {
+                            $('#adsTypeId').empty().append(new Option('请选择', ''));
+                            layui.each(data.data, function (index, item) {
+                                $('#adsTypeId').append(new Option(item.title, item.id));
+                            });
+                            form.render("select");
+                        }
+                    }
+                });
+            }
+            , getValue: function (item) {
+                return $(item).val();
+            }
+            , query: function () {
+                tableRender.reload({
+                    where: {
+                        orderName: fn.getValue('#orderName_query')
+                        , examineStatus: fn.getValue('#examineStatus_query')
+                        , payStatus: fn.getValue('#payStatus_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , getFileType: function (val) {
+                switch (val) {
+                    case 1:
+                        return '图片';
+                    case 2:
+                        return '视频';
+                }
+                return val;
+            }
+            , getFileSize: function (val) {
+                if (val > (1024 * 1024)) {
+                    var s = val / 1024 / 1024 + "";
+                    return s.substring(0, s.indexOf(".") + 3) + " M"
+                }
+                var s = val / 1024 + "";
+                return s.substring(0, s.indexOf(".") + 3) + " KB"
+            }
+            //打开编辑窗口
+            , edit: function (item) {
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: (item) ? '修改订单' : '创建订单'
+                    , area: [500 + 'px', 400 + 'px']
+                    , content: $('#order-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(order-submit)', function (data) {
+                            fn.save(data.field, function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#order-submit').trigger('click');
+                    }
+                });
+            }
+            //删除
+            , del: function (item) {
+                layer.confirm('是否删除订单【' + item.orderName + '】？', {
+                    title: '删除'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../transaction/order/delete.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {orderId: item.orderId}
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            tableRender.reload();
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/order/' + ((data.orderId === '') ? 'save.json' : 'edit.json')
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: (data.orderId === '') ? 'post' : 'put'
+                    , data: JSON.stringify(data)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            , selectInit: function () {
+                $('#examineStatus_query').empty().append(new Option('请选择', ''));
+                $('#examineStatus_query').append(new Option('待审', '0'));
+                $('#examineStatus_query').append(new Option('通过', '1'));
+                $('#examineStatus_query').append(new Option('拒绝', '2'));
+                $('#payStatus_query').empty().append(new Option('请选择', ''));
+                $('#payStatus_query').append(new Option('未支付', '1'));
+                $('#payStatus_query').append(new Option('已支付', '2'));
+                form.render("select");
+            }
+            , load: function () {
+                fn.timeInit();
+                fn.adsTypeInit();
+                fn.selectInit();
+            }
+        };
+        const tableSelectRender = tableSelect.render({
+            elem: '#materialName',
+            checkedKey: 'id',
+            searchKey: 'materialName',
+            searchPlaceholder: '创意名称搜索',
+            table: {
+                url: '../../transaction/material/list.json',
+                cols: [
+                    [
+                        {type: 'radio', title: ''}
+                        , {field: 'materialName', title: '创意名称'}
+                        , {field: 'materialUrl', title: '物料内容',align: 'center',width: 200,templet:function (d) {
+                            return rowShow(d);
+                        }}
+                    ]
+                ]
+            },
+            done: function (elem, data) {
+                var material = data.data[0];
+                $("#materialId").val(material.id);
+                $("#materialName").val(material.materialName);
+            }
+        })
+
+        const tableRender = table.render({
+            id: 'order-table'
+            , elem: '#order-table'
+            , toolbar: '#order-toolbar'
+            , url: '../../transaction/order/list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120, hide: true}
+                    , {field: 'orderName', title: '订单名称', minWidth: 150}
+                    /* , {field: 'adsTypeName', title: '投放形式', width: 100}*/
+                    , {field: 'materialUrl', title: '物料内容',align: 'center',width: 200,templet:function (d) {
+                        return rowShow(d);
+                    }}
+                    , {
+                    field: 'startTime', title: '投放时间', align: 'center', width: 200, templet: function (d) {
+                        return fn.getLaunchDate(d)
+                    }
+                }
+                    , {
+                    field: 'theoryMoney', title: '订单金额(元)', align: 'right', width: 110, templet: function (d) {
+                        return fn.format(d.theoryMoney)
+                    }
+                }
+                    , {
+                    field: 'payMoney', title: '支付金额(元)', align: 'right', width: 110, templet: function (d) {
+                        return fn.payMoney(d)
+                    }
+                }
+                    , {field: 'examineStatus', align: 'center', title: '审核状态', width: 90, templet: '#examine-status-tpl'}
+                    , {field: 'examineMsg', title: '审核意见', width: 100, hide: true}
+                    , {field: 'payStatus', align: 'center', title: '支付状态', width: 90, templet: '#pay-status-tpl'}
+                    , {field: 'orderStatus', align: 'center', title: '订单状态', width: 90, templet: '#order-status-tpl'}
+                    , {field: 'createTime', title: '创建时间', width: 120, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#order-tool', width: 120,fixed:'right'}
+                ]
+            ]
+        });
+        //绑定工具栏事件
+        table.on('toolbar(order-table)', function (obj) {
+            const item = obj.data;
+            const items = table.checkStatus('order-table').data;
+            if (obj.event === 'query-toolbar') {
+                if (items.length <= 0) {
+                    layer.msg("请选择要操作的订单！");
+                } else {
+                    if (obj.event === 'query-toolbar') {
+                        if(items[0].payStatus === 1){
+                            layer.msg("订单暂无排期(原因：未支付)！");
+                        }else if(items[0].payStatus === 2){
+                            window.open(encodeURI("../../views/transaction/bulletin_index.html?orderId=" + items[0].orderId));
+                        }
+                    }
+                }
+            } else if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(order-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'query-tool') {
+                if(item.payStatus === 1){
+                    layer.msg("订单暂无排期(原因：未支付)！");
+                }else if(item.payStatus === 2){
+                    window.open(encodeURI("../../views/transaction/bulletin_index.html?orderId=" + item.orderId));
+                }
+            } else if (obj.event === 'show-img') {
+                showImg('../../' + obj.data.materialUrl, false, obj.data.materialType);
+            }
+        });
+        $('#query-field').on('click', function () {
+            fn.query();
+        });
+        if ($("div[name='fieldBoxQuery']").length > 0) {
+            $('#fieldQuery').show(function () {
+                $('#fieldQuery').on('click', function () {
+                    $("div[name='fieldBoxQuery']").toggle();
+                });
+            });
+        }
+        fn.load();
+    });
+</script>
+</body>
+</html>

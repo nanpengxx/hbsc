@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid" >
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-sm6 layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    昨日消耗
+                    <span class="layui-badge layui-bg-blue layuiadmin-badge">昨</span>
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p class="layuiadmin-big-font" id="data1">- -</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-sm6 layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    近7日消耗
+                    <span class="layui-badge layui-bg-cyan layuiadmin-badge">7</span>
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p class="layuiadmin-big-font" id="data2">- -</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-sm6 layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    本月消耗
+                    <span class="layui-badge layui-bg-green layuiadmin-badge">月</span>
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p class="layuiadmin-big-font" id="data3">- -</p>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-sm6 layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    累计消耗
+                    <span class="layui-badge layui-bg-orange layuiadmin-badge">合</span>
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p class="layuiadmin-big-font" id="data4">- -</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-card" style="margin-top: 15px">
+        <div class="layui-card-body">
+            <div class="layui-row">
+                <div class="layui-col-md12">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <input style="display:none;" type="text" id = "orderId" name="orderId" readonly  lay-verify="required" autocomplete="off" class="layui-input">
+                            <input type="text" id = "orderName" name="orderName"  readonly autocomplete="off" class="layui-input" placeholder="请选择查询订单">
+                        </div>
+                        <div class="layui-inline">
+                            <input type="text" class="layui-input" id="time" placeholder="请现在查询日期">
+                        </div>
+                        <div class="layui-inline">
+                            <div class="layui-btn-group">
+                                <button id = "query0" type="button" class="layui-btn layui-btn-normal">查询</button>
+                                <button id = "query1" type="button" class="layui-btn layui-btn-normal">昨日</button>
+                                <button id = "query2" type="button" class="layui-btn layui-btn-normal">近7日</button>
+                                <button id = "query3" type="button" class="layui-btn layui-btn-normal">本月</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-row" >
+                <div class="layui-col-md12" >
+                    <div id="container" style="width: 100%;height: 350px"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="layui-card" style="margin-top: 15px">
+        <div class="layui-card-body">
+            <table class="layui-hide" id="table" lay-filter="table"></table>
+            <script type="text/html" id="table-toolbar">
+                <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                    <i class="layui-icon">&#xe669;</i>刷新
+                </button>
+            </script>
+            <script type="text/html" id="table-tool">
+                <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="consumeInfo-tool">
+                    <i class="layui-icon">&#xe615;</i>订单详情
+                </button>
+            </script>
+        </div>
+    </div>
+</div>
+<div id="order_body" style="display:none;">
+    <table class="layui-hide" id="order_list" lay-filter="order_list"></table>
+    <script type="text/html" id="order-tool">
+        <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="notice-tool">
+            <i class="layui-icon">&#xe615;</i>订单监播
+        </button>
+    </script>
+</div>
+</body>
+<script th:src="@{/layui-admin/layui/layui.all.js}"></script>
+<script th:src="@{/tableSelect/tableSelect.js}"></script>
+<script th:src="@{/echarts/echarts.min.js}"></script>
+<script type="text/html" id="url-tpl">
+    {{# if(d.materialType === 1){ }}
+    <img lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">
+    {{# }else if(d.materialType === 2){ }}
+    <video lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">您的浏览器不支持播放该视频</video>
+    {{# }else{ }}
+    <p>未知！</p>
+    {{# } }}
+</script>
+<script type="text/javascript">
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table','laydate','element'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        var laydate = layui.laydate;
+
+        var tableSelect = layui.tableSelect;
+        tableSelect.render({
+            elem: '#orderName',
+            checkedKey: 'orderId',
+            searchKey: 'orderName',	//搜索输入框的name值 默认keyword
+            searchPlaceholder: '搜索',
+            table: {
+                cols: [
+                    [
+                      {type: 'radio', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120,hide: true}
+                    , {field: 'orderName', title: '订单名称'}
+                    , {field: 'materialUrl', title: '物料内容',align: 'center',width: 200,templet:function (d) {
+                        return rowShow(d);
+                      }}
+                    , {field: 'startTime', title: '投放时间',align: 'center', width: 200, templet: function (d) {return fn.getLaunchDate(d)}}
+                  ]
+                ]
+                , url: '../../transaction/order/list.json?payStatus=2'
+                , method:'get'
+                , page: true
+                , response: {
+                    statusName: 'code'
+                    , statusCode: 0
+                    , msgName: 'message'
+                    , countName: 'total'
+                    , dataName: 'data'
+                }
+            },
+            done: function (elem, data) {
+                if(data.data.length>0){
+                    console.log(data);
+                    $("#orderId").val(data.data[0].orderId);
+                    $("#orderName").val(data.data[0].orderName);
+                }
+            }
+        })
+
+        const tableRender = table.render({
+            id: 'table'
+            , elem: '#table'
+            , toolbar: '#table-toolbar'
+            , url: '../../transaction/order/consume/list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio',title: ''}
+                    , {field: 'consumeTime', title: '日期',align: 'right',templet:function (d) {return d.consumeTime.substring(0,10);}}
+                    , {field: 'orderNum', title: '订单数',align: 'right'}
+                    , {field: 'showNum', title: '展现量',align: 'right'}
+                    , {field: 'consumeMoney', title: '消费费用(元)',align: 'right',templet:function (d) {
+                        return d.consumeMoney;
+                        //return parseFloat(d.consumeMoney).toFixed(2).toLocaleString();
+                    }}
+                    , {title: '操作', align: 'center', toolbar: '#table-tool',width: 135}
+                ]
+            ]
+        });
+        const orderRender = table.render({
+            id: 'order_list'
+            , elem: '#order_list'
+            , url: '../../transaction/day/order/consume.json'
+            , toolbar: ''
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio'}
+                    , {field: 'consumeTime', title: '日期',align: 'right',width: 120,templet:function (d) {return d.consumeTime.substring(0,10);}}
+                    , {field: 'orderName', title: '订单名称',align: 'right',width: 150}
+                    , {field: 'showNum', title: '展现量',align: 'right',width: 120}
+                    , {field: 'consumeMoney', title: '消费费用(元)',align: 'right',width: 120,templet:function (d) {return d.consumeMoney;}}
+                    , {title: '操作', align: 'center', toolbar: '#order-tool',width: 130}
+                ]
+            ]
+            , done: function (res, curr, count) {
+                if(res.total>=0){
+                    setTimeout(function (){
+                        admin.popup({
+                            type: 1
+                            , title: '订单列表'
+                            , area: '200'
+                            , resize:false
+                            , content: $('#order_body')
+                            , end:function(){
+                                $("#order_body").hide();
+                            }
+                        });
+                    },100)
+                }
+            }
+        });
+
+        Date.prototype.format = function (fmt) {
+            var o = {
+                "M+": this.getMonth() + 1, //月份
+                "d+": this.getDate(), //日
+                "h+": this.getHours(), //小时
+                "m+": this.getMinutes(), //分
+                "s+": this.getSeconds(), //秒
+                "q+": Math.floor((this.getMonth() + 3) / 3), //季度
+                "S": this.getMilliseconds() //毫秒
+            };
+            if (/(y+)/.test(fmt)) fmt = fmt.replace(RegExp.$1, (this.getFullYear() + "").substr(4 - RegExp.$1.length));
+            for (var k in o)
+                if (new RegExp("(" + k + ")").test(fmt)) fmt = fmt.replace(RegExp.$1, (RegExp.$1.length == 1) ? (o[k]) : (("00" + o[k]).substr(("" + o[k]).length)));
+            return fmt;
+        }
+        var fn = {
+            Ajax:function(url, type, data, fn){
+                const load = layer.load();
+                admin.req({
+                    url: url
+                    , dataType: 'json'
+                    , type: type
+                    , data: data
+                    , success: function (result) {
+                        layer.close(load);
+                        if (result.code == '0'&&fn) {
+                            fn(result.data);
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , getLaunchDate: function (item) {
+                return item.startTime + ' ~ ' + item.endTime;
+            }
+            ,ifNull:function (val,format){
+                if(val==null){
+                    return format;
+                }else{
+                    return val;
+                }
+            }
+            ,initData:function (data,id){
+                data.orderId = $("#orderId").val();
+                fn.Ajax('../../transaction/order/card/order_consume.json', "post", data, function(result){
+                    if(result[0]&&result[0].consumeMoney){
+                        $('#'+id).html(result[0].consumeMoney);
+                    }else{
+                        $('#'+id).html('- -');
+                    }
+                })
+            }
+            ,query: function (data) {
+                tableRender.reload({
+                    where: data
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            ,initChart:function (data){
+                data.orderId = $("#orderId").val();
+                fn.Ajax('../../transaction/order/chart/order_consume.json', "post", data, function(result){
+                    fn.query(data);
+                    var times = new Array();
+                    var consumeMoneys = new Array();
+                    var showNums = new Array();
+                    for(var i = 0;i<result.length;i++){
+                        var obj = result[i];
+                        times.push(obj.consumeTime.substring(0,10));
+                        showNums.push(obj.showNum);
+                        consumeMoneys.push(fn.ifNull(obj.consumeMoney.toLocaleString(),'- -'));
+                    }
+                    //初始化表格
+                    var dom = document.getElementById("container");
+                    var myChart = echarts.init(dom);
+                    window.addEventListener('resize', function() {
+                        myChart.resize();
+                    })
+                    var app = {};
+                    option = null;
+                    option = {
+                        title: {
+                            text: '消耗趋势'
+                        },
+                        tooltip: {
+                            trigger: 'axis'
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '3%',
+                            containLabel: true
+                        },
+                        toolbox: {
+                            feature: {
+                                saveAsImage: {}
+                            }
+                        },
+                        xAxis: {
+                            type: 'category',
+                            boundaryGap: false,
+                            data: times
+                        },
+                        yAxis: {
+                            type: 'value'
+                        },
+                        series: [
+                            {
+                                name: '消耗费用(元)',
+                                type: 'line',
+                                stack: '总量',
+                                data: consumeMoneys
+                            }
+                        ]
+                    };
+                    ;
+                    if (option && typeof option === "object") {
+                        myChart.setOption(option, true);
+                    }
+                })
+            },
+            consumeInfo(item) {
+                orderRender.reload({
+                    where: {
+                        consumeTime:item.consumeTime
+                    }
+                });
+            }
+        }
+        var laydate = layui.laydate;
+        laydate.render({
+            elem: '#time'
+            ,range: '~'
+            ,trigger: 'click'
+        });
+        var day = new Date();
+        var s0 = day.format("yyyy-MM-dd");
+        day.setDate(day.getDate() - 1);
+        var s1 = day.format("yyyy-MM-dd")
+        //昨天
+        var data1 = {
+            startTime:s1,endTime:s1
+        }
+        fn.initData(data1,'data1');
+        //近7日
+        day.setDate(day.getDate() - 6);
+        var s2 = day.format("yyyy-MM-dd")
+        var data2 = {
+            startTime:s2,endTime:s1
+        }
+        fn.initData(data2,'data2');
+        //默认加载近7天的
+        fn.initChart(data2);
+        //本月
+        var s3 = s0.substring(0,8)+'01';
+        var data3 = {
+            startTime:s3,endTime:s1
+        }
+        fn.initData(data3,'data3');
+        //累计
+        var data4 = {}
+        fn.initData(data4,'data4');
+        //自定义
+        $(document).on('click','#query0',function(){
+            var val = $("#time").val();
+            if(val==""){
+                layer.msg('请选择要查询的日期！');
+                return
+            }else{
+                var t1 = val.split("~");
+                var data = {
+                    startTime:t1[0],endTime:t1[1]
+                }
+                fn.initChart(data);
+            };
+        });
+        //昨天
+        $(document).on('click','#query1',function(){
+            fn.initChart(data1);
+        });
+        //近7日
+        $(document).on('click','#query2',function(){
+            fn.initChart(data2);
+        });
+        //本月
+        $(document).on('click','#query3',function(){
+            fn.initChart(data3);
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'consumeInfo-tool') {
+                fn.consumeInfo(item);
+            }
+        });
+        //绑定工具栏事件
+        table.on('toolbar(table)', function (obj) {
+            if(obj.event === 'refresh-toolbar'){
+                tableRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(order_list)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'notice-tool') {
+                const url = "../../views/transaction/order_monitor_report.html?orderId=" + item.orderId;
+                parent.layui.index.openTabsPage(url, "监播查询")
+            }
+        });
+    });
+</script>
+</html>

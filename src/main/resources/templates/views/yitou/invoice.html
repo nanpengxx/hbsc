@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart>
+    <div class="weui-tab">
+    <div class="weui-navbar">
+        <div class="navbar-title">
+            <a href="mine.html"><i class="icon-return"></i></a>
+            <span>发票信息</span>
+        </div>
+    </div>
+    <div class="weui-tab__panel">
+        <!-- 开票信息开始-->
+        <div class="weui-cells__title">开票信息</div>
+        <div class="weui-cells weui-cells_form" id = "doubleLinePicker">
+            <form id = "invoice_form">
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">发票类型</label></div>
+                    <div class="weui-cell__bd">
+                        <input type="text" hidden id = "id" name="id">
+                        <input id="billType" name="billType" class="weui-input" type="text" placeholder="选择发票类型" emptytips="发票类型不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">税号</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="billNo" name="billNo" class="weui-input" type="text" placeholder="选择输入税号" emptytips="税号不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">税率</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="billRate" name="billRate" class="weui-input" type="text" placeholder="选择输入税率" emptytips="税率不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">开户银行</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="billBankName" name="billBankName" class="weui-input" type="text" placeholder="选择输入开户银行" emptytips="开户银行不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">银行账户</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="billBankNo" name="billBankNo" class="weui-input" type="text" placeholder="选择输入银行账户" emptytips="银行账户不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">公司名称</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="company" name="company" class="weui-input" type="text" placeholder="选择输入公司名称" emptytips="公司名称不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">公司地址</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="companyAddr" name="companyAddr" class="weui-input" type="text" placeholder="选择输入公司地址" emptytips="公司地址不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">公司电话</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="companyTelephone" name="companyTelephone" class="weui-input" type="text" placeholder="选择输入公司电话" emptytips="公司电话不能为空" required>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!-- 开票信息结束-->
+        <div class="weui-cells__title">邮寄信息</div>
+        <div class="weui-cells weui-cells_form">
+            <form id = "postal_form">
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">联系人</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="contact" name="contact" class="weui-input" type="text" placeholder="请输入联系人" emptytips="联系人不能为空" required>
+                        <input type="text" hidden id = "id2" name="id">
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">联系电话</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="telephone" name="telephone" class="weui-input" type="text" placeholder="请输入联系电话" emptytips="联系电话不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">邮政编码</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="postalCode" name="postalCode" class="weui-input" type="text" placeholder="请输入邮政编码" emptytips="邮政编码不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">邮寄地址</label></div>
+                    <div class="weui-cell__bd">
+                        <input id="postalAddr" name="postalAddr" class="weui-input" type="text" placeholder="请输入邮寄地址" emptytips="邮寄地址不能为空" required>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div style = "margin:20px">
+            <a id= 'bt_update' class="weui-btn weui-btn_primary">更新</a>
+        </div>
+        <div class="weui-footer">
+            <p class="weui-footer__links">
+                <a href="javascript:void(0);" class="weui-footer__link">河北三川科技有限公司 版权所有</a>
+            </p>
+            <p class="weui-footer__text">Copyright &copy; 2004-2022 hebsckj.com</p>
+        </div>
+    </div>
+</div>
+<script type="text/javascript" th:src="@{/views/yitou/js/zepto.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/main.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/myjs/invoice.js}"></script>
+</body>

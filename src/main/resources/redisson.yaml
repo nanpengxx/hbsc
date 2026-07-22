@@ -1,0 +1,8 @@
+singleServerConfig: #单节点配置
+  database: 0 #数据库编号
+  address: redis://121.28.146.202:6379 #节点地址
+  password: ${REDISSON_PASSWORD} #密码
+  threads: 16 # 线程池数量,默认值: 当前处理核数量 * 2
+  nettyThreads: 32 # Netty线程池数量,默认值: 当前处理核数量 * 2
+  codec: !<org.redisson.codec.JsonJacksonCodec> { } # 编码
+  transportMode: "NIO" #传输模式

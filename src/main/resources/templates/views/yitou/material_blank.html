@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>物料</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+    <style>
+        .content{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body ontouchstart>
+<div class="weui-tab">
+    <div class="weui-tab__panel">
+        <div class="content">
+            <img style="width: 100%" class="error-page-img" th:src="@{/views/yitou/images/blank.png}">
+        </div>
+        <div class="content">
+            <h3 style="color: rgba(0, 0, 0, 0.5)">素材库为空！</h3>
+        </div>
+        <div style="padding-top: 20px">
+            <a href="./fileUpload.html" class="weui-btn weui-btn_primary">上传素材</a>
+        </div>
+    </div>
+    <div class="weui-tabbar">
+        <a href="index.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/home1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">首页</p>
+        </a>
+        <a href="material.html" class="weui-tabbar__item weui-bar__item_on">
+            <img src="../../views/yitou/images/sucai2.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">素材</p>
+        </a>
+        <a href="order.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/order1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">订单</p>
+        </a>
+        <a href="mine.html" class="weui-tabbar__item">
+            <img src="../../views/yitou/images/wode1.png" alt="" class="weui-tabbar__icon">
+            <p class="weui-tabbar__label">我的</p>
+        </a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart>
+<div class="weui-tab">
+    <div class="weui-navbar">
+        <div class="navbar-title">
+            <a href="material.html"><i class="icon-return"></i></a>
+            <span>物料投放</span>
+        </div>
+    </div>
+    <div class="weui-tab__panel">
+        <div class="weui-tab">
+            <!--<div class="weui-cells__title">创建订单</div>-->
+            <form id = 'order_info'>
+                <div class="weui-cells">
+                <div class="weui-cell">
+                    <div class="weui-cell__hd">
+                        <label class="weui-label">订单名称</label>
+                    </div>
+                    <div class="weui-cell__bd">
+                        <input class="weui-input" name="orderName" type="text" placeholder="请输入订单名称" emptytips="订单名称不能为空" required>
+                        <input id = "materialId" name ='materialId' type="hidden" th:value="${materialId}"/>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd">
+                        <label class="weui-label">开始日期</label>
+                    </div>
+                    <div class="weui-cell__bd">
+                        <input id = "date1" name = "startTime" class="weui-input" type="text" placeholder="请选择开始日期" emptytips="开始日期不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd">
+                        <label class="weui-label">结束日期</label>
+                    </div>
+                    <div class="weui-cell__bd">
+                        <input id = "date2" name = "endTime" class="weui-input" type="text" placeholder="请选择结束日期" emptytips="结束日期不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd">
+                        <label class="weui-label">投放形式</label>
+                    </div>
+                    <div class="weui-cell__bd">
+                        <input id="select1" class="weui-input" type="text" placeholder="选择投放形式" emptytips="投放形式不能为空" required >
+                        <input id= "adsType" name="adsTypeId" type="hidden" class="weui-input" placeholder="选择投放形式" emptytips="投放形式不能为空" required>
+                    </div>
+                </div>
+            </div>
+            </form>
+            <div class="weui-search-bar" style="padding:0px;padding-top: 10px;" id="searchBar">
+                <form class="weui-search-bar__form">
+                    <div class="weui-search-bar__box">
+                        <i class="weui-icon-search"></i>
+                        <input type="search" class="weui-search-bar__input" id="searchInput" placeholder="搜索" required="">
+                    </div>
+                    <label class="weui-search-bar__label" id="searchText">
+                        <i class="weui-icon-search"></i>
+                        <span>搜索</span>
+                    </label>
+                </form>
+            </div>
+            <div class="weui-tab__panel" style="overflow:hidden">
+                <div id="all-map" style="height: 100%">
+                </div>
+                <div class = "tf"><a id="tf_btn" class="toufang_but">立即投放</a><span id = "buy_num" class="weui-badge" style = "margin-top: -35px;margin-left: -20px;">0</span></div>
+            </div>
+        </div>
+    </div>
+    <!-- 半屏组件开始 -->
+    <div id="dialogWrap2" class="js_dialog_wrap" ref="showDialog2" aria-labelledby="js_title2" role="dialog" aria-modal="false" aria-hidden="true" style="display: none;">
+        <div id="mask2" class="js_close weui-mask"></div>
+        <div id="js_dialog_2" class="js_dialog weui-half-screen-dialog weui-half-screen-dialog_bottom-fixed">
+            <div class="weui-half-screen-dialog__hd">
+                <div class="weui-half-screen-dialog__hd__side">
+                    <button class="js_close weui-btn_icon weui-wa-hotarea">关闭<i class="weui-icon-slide-down"></i></button>
+                    <button style="display: none;" class="weui-btn_icon weui-wa-hotarea">返回<i class="weui-icon-back-arrow-thin"></i></button>
+                    <button style="display: none;" class="js_close weui-btn_icon weui-wa-hotarea">关闭<i class="weui-icon-close-thin"></i></button>
+                </div>
+                <div class="weui-half-screen-dialog__hd__main">
+                    <strong class="weui-half-screen-dialog__title" id="js_title2">点位搜索</strong>
+                </div>
+            </div>
+            <div class="weui-half-screen-dialog__bd" id="js_wrap_wrp">
+                <div class="weui-bottom-fixed-opr-page" >
+                    <div style = "height:200rem;margin-left: 20px;margin-right: 20px;font-size: 0.3rem">
+                        <div class="weui-cells__title">搜索条件</div>
+                        <form id = "search_form">
+                            <div class="weui-cells">
+                            <div class="weui-cell">
+                                <div class="weui-cell__hd"><label class="weui-label">点位区域</label></div>
+                                <div class="weui-cell__bd">
+                                    <input id = "area_input" class="weui-input" type="text" placeholder="选择投放区域" emptytips="区域条件不能为空" required>
+                                    <input  class="weui-input" id = "province" name = "province" type="hidden" placeholder="省">
+                                    <input  class="weui-input" id = "city" name = "city" type="hidden" placeholder="市">
+                                    <input  class="weui-input" id = "county" name = "county" type="hidden" placeholder="区">
+                                </div>
+                            </div>
+                            <div class="weui-cell">
+                                <div class="weui-cell__hd"><label class="weui-label">场景/屏幕</label></div>
+                                <div class="weui-cell__bd">
+                                    <input id = "select2" class="weui-input" type="text" placeholder="选择投放场景、屏幕">
+                                    <input id = "industryId" name = "industryId" class="weui-input" type="hidden" placeholder="场景">
+                                    <input id = "sceneId" name = "sceneId" class="weui-input" type="hidden" placeholder="屏幕">
+                                </div>
+                            </div>
+                            <div class="weui-cell">
+                                <div class="weui-cell__hd"><label class="weui-label">点位名称</label></div>
+                                <div class="weui-cell__bd">
+                                    <input name = "poiName" class="weui-input" type="text" placeholder="输入点位名称"/>
+                                 </div>
+                            </div>
+                        </div>
+                        </form>
+                    </div>
+                    <div class="weui-bottom-fixed-opr">
+                        <a href="javascript:;" role="button" id="js_wrap_btn" class="weui-btn weui-btn_primary">搜索</a>
+                        <a href="javascript:;" role="button" class="js_close weui-btn weui-btn_default">取消</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 半屏组件结束 -->
+</div>
+<script type="text/javascript" src="../../views/yitou/js/zepto.min.js"></script>
+<script type="text/javascript" src="../../views/yitou/js/jquery-1.8.3.min.js"></script>
+<script type="text/javascript" src="../../views/yitou/js/weui.min.js"></script>
+<script type="text/javascript" src="../../views/yitou/js/area-data.js"></script>
+<script src="https://api.map.baidu.com/api?type=webgl&v=3.0&ak==A6GFie8YXxVMBj8CLx4AnjxCNGmZpHOb"></script>
+<script type="text/javascript" src="../../views/yitou/js/main.js"></script>
+<script type="text/javascript" src="../../views/yitou/myjs/launch_selection.js"></script>
+</body>

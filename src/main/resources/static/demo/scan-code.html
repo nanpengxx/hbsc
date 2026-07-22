@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>扫一扫</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico"/>
+    <link rel="stylesheet" href="../layui-admin/layui/css/layui.css" media="all">
+    <link rel="stylesheet" href="../layui-admin/style/admin.css" media="all">
+</head>
+<body>
+<div class="layui-card" id="scan-result" style="display: none;">
+    <div class="layui-card-header layui-icon layui-icon-camera-fill">
+        扫一扫
+    </div>
+    <div class="layui-card-body layui-form">
+        <div class="layui-form-item">
+            <input id="sn" class="layui-input" placeholder="请输入SN"/>
+        </div>
+        <div class="layui-form-item">
+            <select id="video-select" lay-filter="video-select"></select>
+        </div>
+        <div class="layui-form-item">
+            <button id="scan-code" class="layui-btn layui-btn-fluid">扫一扫</button>
+        </div>
+    </div>
+</div>
+<div class="layui-card" id="video-result" style="display: none;">
+    <div class="layui-card-header layui-icon layui-icon-camera-fill">
+        扫一扫
+        <i id="video-close" class="layui-icon layui-icon-close" lay-offset="5"></i>
+    </div>
+    <div class="layui-card-body">
+        <video id="video" style="width: 300px;"></video>
+    </div>
+</div>
+<audio id="audio" src="raw/scan-code.wav" preload="auto"></audio>
+<script src="../layui-admin/layui/layui.js"></script>
+<script src="js/zxing.js"></script>
+<script>
+    layui.config({
+        base: '../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        layer.open({
+            type: 1
+            , title: false
+            , resize: false
+            , closeBtn: false
+            , area: '300px'
+            , content: $('#scan-result')
+        });
+        let selectedDeviceId;
+        const codeReader = new ZXing.BrowserMultiFormatReader();
+        codeReader.listVideoInputDevices().then((videoInputDevices) => {
+            selectedDeviceId = videoInputDevices[0].deviceId;
+            videoInputDevices.forEach((element) => {
+                $('#video-select').append(new Option(element.label, element.deviceId));
+            })
+            form.render("select");
+        }).catch((err) => {
+            layer.msg(err.toString());
+        });
+        form.on('select(video-select)', function (data) {
+            selectedDeviceId = data.value;
+        });
+        $('#scan-code').on('click', function () {
+            $('#sn').val('');
+            const index = layer.open({
+                type: 1
+                , offset: 't'
+                , title: false
+                , resize: false
+                , closeBtn: false
+                , content: $('#video-result')
+            });
+            codeReader.decodeOnceFromVideoDevice(selectedDeviceId, 'video').then((result) => {
+                $('#sn').val(result.text);
+                $('#audio')[0].play();
+                layer.close(index);
+                codeReader.reset();
+            }).catch((err) => {
+                layer.msg(err.toString());
+                layer.close(index);
+                codeReader.reset();
+            });
+        });
+        $('#video-close').on('click', function () {
+            codeReader.reset();
+        });
+    });
+</script>
+</body>
+</html>

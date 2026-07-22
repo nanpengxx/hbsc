@@ -1,0 +1,146 @@
+[
+  {
+    "code": "100000",
+    "name": "中国",
+    "address": "",
+    "hotel": {
+      "total": 21000,
+      "adImg": [
+        "img/d1.jpg",
+        "img/d2.jpg",
+        "img/d3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    },
+    "children": [
+      {
+        "code": "110000",
+        "name": "北京",
+        "address": "",
+        "hotel": {
+          "total": 1200
+        }
+      },
+      {
+        "code": "130000",
+        "name": "河北",
+        "address": "",
+        "hotel": {
+          "total": 8000
+        }
+      },
+      {
+        "code": "440000",
+        "name": "广东",
+        "address": "",
+        "hotel": {
+          "total": 6000
+        }
+      },
+      {
+        "code": "460000",
+        "name": "海南",
+        "address": "",
+        "hotel": {
+          "total": 1300
+        }
+      }
+    ]
+  },
+  {
+    "code": "440000",
+    "name": "广东",
+    "address": "",
+    "hotel": {
+      "total": 6000,
+      "adImg": [
+        "img/a1.jpg",
+        "img/a2.jpg",
+        "img/a3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    },
+    "children": [
+      {
+        "code": "440100",
+        "name": "广州市",
+        "address": "",
+        "hotel": {
+          "total": 3000
+        }
+      },
+      {
+        "code": "440300",
+        "name": "深圳市",
+        "address": "",
+        "hotel": {
+          "total": 3000
+        }
+      },
+      {
+        "code": "440400",
+        "name": "珠海市",
+        "address": "",
+        "hotel": {
+          "total": 2000
+        }
+      }
+    ]
+  },
+  {
+    "code": "440100",
+    "name": "广州市",
+    "address": "",
+    "hotel": {
+      "total": 3000,
+      "adImg": [
+        "img/a1.jpg",
+        "img/a2.jpg",
+        "img/a3.jpg"
+      ],
+      "faceImg": [
+        "img/b1.jpg",
+        "img/b2.jpg",
+        "img/b3.jpg"
+      ],
+      "hotelImg": [
+        "img/c1.jpg",
+        "img/c2.jpg",
+        "img/c3.jpg"
+      ]
+    },
+    "children": [
+      {
+        "code": "440110",
+        "name": "白云区",
+        "address": "",
+        "hotel": {
+          "total": 3000
+        }
+      }
+    ]
+  }
+]
+
+
+
+
+

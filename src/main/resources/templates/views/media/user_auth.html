@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space12">
+        <div class="layui-col-sm7">
+            <div class="layui-card">
+                <div class="layui-card-header">用户</div>
+                <div class="layui-card-body">
+                    <div class="layui-form-item layui-form-pane">
+                        <div class="layui-inline">
+                            <label class="layui-form-label">用户名称</label>
+                            <div class="layui-input-inline">
+                                <input type="text" id="s_username" class="layui-input" placeholder="用户名称">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button id="query-user" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                        </div>
+                    </div>
+                    <table class="layui-hide" id="user-table" lay-filter="user-table"></table>
+                    <script type="text/html" id="user-toolbar">
+                        <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                            <i class="layui-icon">&#xe669;</i>刷新
+                        </button>
+                    </script>
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-sm5">
+            <div class="layui-card">
+                <div class="layui-card-header">媒体</div>
+                <div class="layui-card-body">
+                    <div class="layui-form-item layui-form-pane">
+                        <div class="layui-inline">
+                            <label class="layui-form-label">媒体名称</label>
+                            <div class="layui-input-inline">
+                                <input type="text" id="mediaName" class="layui-input" placeholder="媒体名称">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button id="query-media" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                        </div>
+                    </div>
+                    <table class="layui-hide" id="media-table" lay-filter="media-table"></table>
+                    <script type="text/html" id="media-toolbar">
+                        <div class="layui-btn-group">
+                            <button class="layui-btn layui-btn-sm" lay-event="save-toolbar">
+                                <i class="layui-icon">&#xe654;</i>保存
+                            </button>
+                            <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                                <i class="layui-icon">&#xe669;</i>刷新
+                            </button>
+                        </div>
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/media/userauth/js/userauth.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'treeTable','table'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        const treeTable = layui.treeTable;
+        let userId=null;
+        const tableRender = table.render({
+            id: 'user-table'
+            , elem: '#user-table'
+            , toolbar: '#user-toolbar'
+            , url: '../../admin/user/mediaList.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'name', title: '姓名', width: 120}
+                    , {field: 'username', title: '用户名称', width: 120}
+                    , {field: 'mobile', title: '手机号码', width: 120}
+                    , {field: 'email', title: '邮箱地址',hide:true}
+                    , {field: 'company', title: '公司名称'}
+                ]
+            ]
+        });
+        const mediaTableRender = table.render({
+            id: 'media-table'
+            , elem: '#media-table'
+            , toolbar: '#media-toolbar'
+            , url: '../../resource/media/list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'checkbox', title: ''}
+                    , {field: 'mediaId', title: '媒体ID', width: 120}
+                    , {field: 'mediaName', title: '媒体名称',minWidth: 150}
+                ]
+            ]
+        });
+        const fn = {
+            userQuery: function () {
+                tableRender.reload({
+                    where: {
+                        username:$('#s_username').val()
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            ,mediaQuery:function (userId){
+                mediaTableRender.reload({
+                    where: {
+                        mediaName:$('#mediaName').val(),
+                        userId:userId
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            ,save: function (item) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../user/media/save.json'
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: 'post'
+                    , data: JSON.stringify(item)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        if (data.success) {
+                            fn.mediaQuery(userId);
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+        };
+        //绑定工具栏事件
+        table.on('toolbar(user-table)', function (obj) {
+            const items = table.checkStatus('user-table').data;
+            if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }
+        });
+        //绑定工具栏事件
+        table.on('toolbar(media-table)', function (obj) {
+            const items = table.checkStatus('media-table').data;
+            if (obj.event === 'refresh-toolbar') {
+                mediaTableRender.reload();
+            }else if (obj.event === 'save-toolbar') {
+                const userMedia = {id: null, mediaIds: []};
+                const media = table.checkStatus('media-table').data
+                const user = table.checkStatus('user-table').data
+                if (user.length <= 0) {
+                    layer.msg("请选择绑定用户！");
+                } else {
+                    userMedia.id = user[0].id;
+                    layui.each(media, function (index, item) {
+                        userMedia.mediaIds.push(item.mediaId);
+                    })
+                    fn.save(userMedia);
+                }
+            }
+        });
+        table.on('radio(user-table)', function (obj) {
+            userId = obj.data.id;
+            fn.mediaQuery(userId);
+        })
+        $('#query-user').on('click', function () {
+            fn.userQuery();
+        });
+        $('#query-media').on('click', function () {
+            fn.mediaQuery(null);
+        });
+    });
+</script>
+</body>
+</html>

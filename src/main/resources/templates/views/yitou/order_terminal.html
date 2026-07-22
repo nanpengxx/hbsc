@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart>
+    <div class="weui-tab">
+        <input id = "orderId" type="hidden" th:value="${orderId}"/>
+        <div class="weui-navbar">
+            <div class="navbar-title">
+                <a onclick="javascript:history.back(-1)"><i class="icon-return"></i></a>
+                <span>订单点位</span>
+            </div>
+        </div>
+        <div class="weui-tab__panel">
+            <div class="weui-search-bar" id="searchBar">
+                <form id = "weui-search-bar__form" class="weui-search-bar__form">
+                    <div class="weui-search-bar__box">
+                        <i class="weui-icon-search"></i>
+                        <input id = "search" type="search" class="weui-search-bar__input" placeholder="搜索">
+                        <input id = 'adTypeId' type="hidden" th:value="${adTypeId}">
+                        <input id = 'poiId' type="hidden" th:value="${poiId}">
+                        <a href="javascript:" id= "weui-icon-clear" class="weui-icon-clear"></a>
+                    </div>
+                    <label class="weui-search-bar__label">
+                        <i class="weui-icon-search"></i>
+                        <span>搜索</span>
+                    </label>
+                </form>
+                <a href="javascript:" id = "weui-search-bar__cancel-btn" class="weui-search-bar__cancel-btn">取消</a>
+            </div>
+            <!-- 带图标和说明的列表项 -->
+            <div class="weui-cells">
+                    <!-- 点位列表开始 -->
+                    <div id = "terminal_list"></div>
+                    <!-- 点位列表结束-->
+                    <div id = 'more' style="display: none" class="weui-panel__ft" >
+                        <a class="weui-cell weui-cell_active weui-cell_access weui-cell_link">
+                            <span class="weui-cell__bd">更多</span>
+                            <span class="weui-cell__ft"></span>
+                        </a>
+                    </div>
+                    <div id = 'noData' style="display: block" class="weui-loadmore weui-loadmore_line">
+                        <span class="weui-loadmore__tips" id = "noDataHtml"></span>
+                    </div>
+                </div>
+            </div>
+
+    </div>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/main.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/myjs/order_terminal.js}"></script>
+</body>

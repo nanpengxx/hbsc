@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, material-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <style>
+        .content {
+            width: 100%;
+            height: auto;
+            word-wrap:break-word;
+            word-break:break-all;
+            overflow: hidden;
+        }
+        .info {
+            height: 50px;
+        }
+        tr,td,th {
+            vertical-align: bottom;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-tab layui-tab-brief">
+            <ul class="layui-tab-title">
+                <li id = "contract_init" class="layui-this">合同管理</li>
+                <li id = "order_init">订单查询</li>
+            </ul>
+            <div class="layui-tab-content">
+                <div class="layui-tab-item layui-show">
+                    <div class="layui-form-item layui-form-pane layui-form">
+                        <div class="layui-form layui-inline">
+                            <label class="layui-form-label">合同编号</label>
+                            <div class="layui-input-inline">
+                                <input type="text" class="layui-input" id="contractNo_query" placeholder="">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">合同标题</label>
+                            <div class="layui-input-inline">
+                                <input type="text" class="layui-input" id="contractTitle_query" placeholder="">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">合同状态</label>
+                            <div class="layui-input-inline">
+                                <select id="contractStatus_query">
+                                    <option value="">请选择</option>
+                                    <option value="1">有效</option>
+                                    <option value="2">作废</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">订单编号</label>
+                            <div class="layui-input-inline">
+                                <input type="text" class="layui-input" id="orderId_query" placeholder="">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">订单名称</label>
+                            <div class="layui-input-inline">
+                                <input type="text" class="layui-input" id="orderName_query" placeholder="">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                        </div>
+                    </div>
+                    <table class="layui-hide" id="contract-table" lay-filter="contract-table"></table>
+                    <script type="text/html" id="material-toolbar">
+                            <div class="layui-btn-group">
+                                <button class="layui-btn layui-btn-sm" lay-event="add-toolbar">
+                                    <i class="layui-icon">&#xe654;</i>添加
+                                </button>
+                                <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                                    <i class="layui-icon">&#xe642;</i>编辑
+                                </button>
+                                <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                                    <i class="layui-icon">&#xe640;</i>删除
+                                </button>
+                                <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                                    <i class="layui-icon">&#xe669;</i>刷新
+                                </button>
+                            </div>
+                        </script>
+                    <script type="text/html" id="material-tool">
+                            <div class="layui-btn-group">
+                                <button class="layui-btn layui-btn-xs" lay-event="contract-tool">
+                                    <i class="layui-icon">&#xe6b2;</i>合同文件
+                                </button>
+                                <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="orderOpen-tool">
+                                    <i class="layui-icon">&#xe64c;</i>订单绑定
+                                </button>
+                            </div>
+                        </script>
+                </div>
+                <div class="layui-tab-item" style = "display:none">
+                    <div class="layui-form-item layui-form-pane layui-form">
+                        <div class="layui-inline">
+                            <label class="layui-form-label">订单编号</label>
+                            <div class="layui-input-inline">
+                                <input type="text" class="layui-input" id="orderId_query2" placeholder="">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">订单名称</label>
+                            <div class="layui-input-inline">
+                                <input type="text" class="layui-input" id="orderName_query2" placeholder="">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">支付状态</label>
+                            <div class="layui-input-inline">
+                                <select id="payStatus_query">
+                                    <option value="">请选择</option>
+                                    <option value="1">未支付</option>
+                                    <option value="2">已支付</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">投放审核</label>
+                            <div class="layui-input-inline">
+                                <select id="examineStatus_query">
+                                    <option value="">请选择</option>
+                                    <option value="0">待审</option>
+                                    <option value="1">通过</option>
+                                    <option value="2">拒绝</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="layui-inline">
+                            <label class="layui-form-label">绑定状态</label>
+                            <div class="layui-input-inline">
+                                <select id="bindStatus_query">
+                                    <option value="">请选择</option>
+                                    <option value="0">未绑合同</option>
+                                    <option value="1">已绑合同</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <button id="query2" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                                <i class="layui-icon">&#xe615;</i>查询
+                            </button>
+                        </div>
+                    </div>
+                    <table class="layui-hide" id="table2" lay-filter="table2"></table>
+                    <script type="text/html" id="table2-toolbar">
+                            <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                                <i class="layui-icon">&#xe669;</i>刷新
+                            </button>
+                        </script>
+                    <script type="text/html" id="table2-tool">
+                        <div class="layui-btn-group">
+                            <button class="layui-btn layui-btn-xs" lay-event="delBind-tool">
+                                <i class="layui-icon">&#xe64d;</i>解绑
+                            </button>
+                            <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="contractOpen-tool">
+                                <i class="layui-icon">&#xe64c;</i>绑定
+                            </button>
+                        </div>
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="material-form" lay-filter="material-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>合同编号</label>
+        <div class="layui-input-block">
+            <input type="text" name="id" autocomplete="off" class="layui-input" style="display: none">
+            <input type="text" name="contractNo" lay-verify="required" placeholder="请输入合同编号" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>合同标题</label>
+        <div class="layui-input-block">
+            <input type="text" name="contractTitle" lay-verify="required" placeholder="请输入合同标题" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>合同状态</label>
+        <div class="layui-input-block">
+            <select name="contractStatus" lay-verify="required">
+                <option value="1">有效</option>
+                <option value="2">作废</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">合同描述</label>
+        <div class="layui-input-block">
+            <textarea name="remarks" placeholder="请输入合同描述" class="layui-textarea"></textarea>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="material-submit" id="material-submit" value="确认">
+    </div>
+</form>
+<form class="layui-form" id="contract-form" lay-filter="contract-form" style="display:none;">
+    <div class="layui-form-item">
+        <div class="layui-input-block">
+            <input type="text" name="id" lay-verify="required" class="layui-input">
+            <input type="file" id="contract-file" name="file">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="contract-submit" id="contract-submit" value="确认">
+    </div>
+</form>
+<div id = "contract-div" style="display: none;width: 620px;height: 350px">
+    <div id  = 'file-div'></div>
+</div>
+<!-- 订单选择开始 -->
+<div id="order_body" style="display:none;">
+    <div class="layui-tab-item layui-show">
+        <div class="layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">订单名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="orderName_bind_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">支付状态</label>
+                    <div class="layui-input-inline">
+                        <select id="payStatus_bind_query">
+                            <option value="">请选择</option>
+                            <option value="1">未支付</option>
+                            <option value="2">已支付</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="order_query" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+        </div>
+        <table class="layui-hide" id="order-table" lay-filter="order-table"></table>
+        <script type="text/html" id="order-toolbar">
+            <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                <i class="layui-icon">&#xe669;</i>刷新
+            </button>
+        </script>
+        <script type="text/html" id="order-tool">
+            <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="bind-tool">
+                <i class="layui-icon">&#xe64c;</i>绑定
+            </button>
+        </script>
+    </div>
+</div>
+<!-- 订单选择结束 -->
+<!-- 订单解绑开始-->
+<div id="list_body" style="display:none;">
+    <div class="layui-tab-item layui-show">
+        <table class="layui-hide" id="list-table" lay-filter="list-table"></table>
+    </div>
+    <script type="text/html" id="list-toolbar">
+        <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+            <i class="layui-icon">&#xe669;</i>刷新
+        </button>
+    </script>
+    <script type="text/html" id="list-tool">
+        <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="delBind-tool">
+            <i class="layui-icon">&#xe64d;</i>解绑
+        </button>
+    </script>
+</div>
+<!-- 订单解绑结束-->
+<!-- 合同选择开始 -->
+<div id="contract_body" style="display:none;">
+    <div class="layui-tab-item layui-show">
+        <div class="layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">合同编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="body_contractNo_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">合同标题</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="body_contractTitle_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="body_contract_query" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+        </div>
+        <table class="layui-hide" id="body-contract-table" lay-filter="body-contract-table"></table>
+        <script type="text/html" id="body-contract-toolbar">
+            <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                <i class="layui-icon">&#xe669;</i>刷新
+            </button>
+        </script>
+        <script type="text/html" id="body-contrac-tool">
+            <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="bind-tool">
+                <i class="layui-icon">&#xe64c;</i>绑定
+            </button>
+        </script>
+    </div>
+</div>
+<!-- 合同选择结束 -->
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script type="text/html" id="url-tpl">
+    {{# if(d.materialType === 1){ }}
+    <img lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">
+    {{# }else if(d.materialType === 2){ }}
+    <video lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">您的浏览器不支持播放该视频</video>
+    {{# }else{ }}
+    <p></p>
+    {{# } }}
+</script>
+<script type="text/html" id="contractStatus-tpl">
+    {{# if(d.contractStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'有效'}}</span>
+    {{# }else if(d.contractStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'作废'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="schedule-tpl">
+    {{# if(d.scheduleStatus === 0){ }}
+    <span class="layui-badge layui-bg-orange">{{'待审'}}</span>
+    {{# }else if(d.scheduleStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'通过'}}</span>
+    {{# }else if(d.scheduleStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'拒绝'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="examine-status-tpl">
+    {{# if(d.examineStatus === 0){ }}
+    <span class="layui-badge layui-bg-orange">{{'待审'}}</span>
+    {{# }else if(d.examineStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'通过'}}</span>
+    {{# }else if(d.examineStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'拒绝'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="pay-status-tpl">
+    {{# if(d.payStatus === 1){ }}
+    <span class="layui-badge layui-bg-red">{{'未支付'}}</span>
+    {{# }else if(d.payStatus === 2){ }}
+    <span class="layui-badge layui-bg-blue">{{'已支付'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="order-status-tpl">
+    {{# if(d.orderStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'正常'}}</span>
+    {{# }else if(d.orderStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'退款'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="order-tpl">
+    <a href="#" style="color: blue" lay-event="order-list">{{ d.orderNumber }}</a>
+</script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        console.log(admin)
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        var contractSelect;
+        var orderSelect;
+        const fn = {
+              dump: function (item) {
+                if (item) {
+                    form.val('material-form', item);//表单赋值
+                } else {
+                    $('#material-form')[0].reset();//清空表单
+                }
+            }
+            , getValue: function (item) {
+                return $(item).val();
+            }
+            , query: function () {
+                tableRender.reload({
+                    where: {
+                          contractNo: fn.getValue('#contractNo_query')
+                        , contractTitle:fn.getValue('#contractTitle_query')
+                        , orderId:fn.getValue('#orderId_query')
+                        , orderName:fn.getValue('#orderName_query')
+                        , contractStatus:fn.getValue('#contractStatus_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            //打开编辑窗口
+            , edit: function (item) {
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: (item) ? '合同编辑' : '合同添加'
+                    , area: '100'
+                    , content: $('#material-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(material-submit)', function (data) {
+                            fn.save('../../transaction/contract/'+((item) ? 'info_edit.json' : 'info_save.json'),new FormData(document.getElementById("material-form")), function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#material-submit').trigger('click');
+                    }
+                });
+            }
+            , divLoad:function(id,data){
+                $('#file-div').html("");
+                var html = '<table>'
+                html += '<tr>';
+                for(var i=0; i<data.length;i++){
+                    var url = '../../contract/'+id+'/'+data[i]
+                    var name = data[i]
+                    var delId = "del-"+id+"_"+i;
+                    var imageId = "img-"+id+"_"+i;
+                    html += '<td>'
+                    if((i+1)%4===0){
+                        html +='<div style = "text-align: right;padding-top: 10px;padding-right: 20px">';
+                    }else{
+                        html +='<div style = "text-align: right;padding-top: 10px">';
+                    }
+                    var obj = {id:id,name:name};
+                    html += '<img id="'+delId+'" style="width: 20px;" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACHElEQVRoQ+1ZvU7DMBD+HCFn5gGwxNQUJh6BR+AlYERCLEyUCdjKyNuw8AII1GZD5gWYkGokjBIlIVhx/NOEtMUdMjTnu/vuvvM5PoI1/5E19x//F8CM0WsCHAEYLZNFArwA5HHEFyc+erwyMGdU+hgzrUm4cPbHeUHK4nsJeWxyxue9BG7GXFy4rPUAQJ8lsJ8ZkcDVmIuJi0FVdsbohACXxf9pwkXios8ZQJ0+Pilvcm4ZnQGAS7p1sp1mIONkk6Eop3z+qN5nNdAFgFoN5HXVplOtuV8UStlPgXbhWC86pHxI3j4PS92bBSBDpaNQL9H0UNpKIQ99gy9x3kYH91hxwBpARq22rvvEsB2DntJITHdf8d4EtJT5iMT0QCNT0ti2w1sBqHYnZQeoOzlndF6cTGcJF3uajmuUsbFV120FwNRoJEBSRr9KxU1HDBuZbL3JlhqYAKDozhuVAZlwEampVijUKLMqFAoA2jaDvyjikIGQAZVnpuZis8PYyIRdyPeb1Sa6NjIhAyEDRQTCabQlEH12YgFgC4BIuIg1h7lWmcGKOP8M3InPAHlLCDlP+OKuqZ5sZEw9p5cMlEolEBGg+jJrAmGSGRRAFzcWAYDmNqEaKXU1E/DtOb3WwMpSqH5r3cVYSQfUZ9xkda3S52BPB8Z24GcFQG0wXVDFpMO21qwB5M2qo+G2znmfobcTAFPUhngfAAwR9brNb39DKU8sMz+sAAAAAElFTkSuQmCC">';
+                    html +='</div>';
+                    html += '<div class="cmdlist-container" style="text-align:center;width:150px;">';
+                    html += getImage(url,imageId);
+                    html += ' <div class="content"><p class="info">'+name+'</p></div>';
+                    html += '</div> ';
+                    html += '</td>'
+                    if((i+1)%4===0){
+                        html += '</tr><tr>'
+                    }
+                }
+                html += '</tr>';
+                html +='</table>'
+                if(data.length==0){
+                    $('#file-div').append("<div style='text-align: center;width: 620px'><img style='height:300px;' src = 'https://ads-list.oss-cn-beijing.aliyuncs.com/mini_program/image/icons/empty.png'></div>");
+                }else{
+                    $('#file-div').append(html);
+                }
+                $.each(data,function (i){
+                    var name = data[i];
+                    var delId = "del-"+id+"_"+i;
+                    var imageId = "img-"+id+"_"+i;
+                    var url = '../../contract/'+id+'/'+data[i]
+                    $('#'+delId).bind('click', function(){
+                        fn.contractDel(id,name)
+                    });
+                    $('#'+imageId).bind('click', function(){
+                        window.open(url);
+                    });
+                });
+            }
+            , contract: function (item) {
+                form.val('contract-form', item);
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/contract/file_list.json'
+                    , type: 'get'
+                    , async: false
+                    , data: {id:item.id}
+                    , cache: false
+                    , success: function (data) {
+                        console.log(data.data);
+                        fn.divLoad(item.id,data.data);
+                        layer.close(load);
+                        admin.popup({
+                            type: 1
+                            , title: '合同文件'
+                            , area: ['100','100']
+                            , content: $('#contract-div')
+                            , btn: ['上传文件']
+                            , yes: function (index) {
+                                document.getElementById('contract-file').click();
+                            }
+                            , end: function(index){
+                                tableRender.reload();
+                            }
+                        });
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            //删除
+            , del: function (item) {
+                layer.confirm('是否删除合同【' + '' + item.contractTitle + '】？', {
+                    title: '删除'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../transaction/contract/info_delte.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {id: item.id}
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            tableRender.reload();
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (url,data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: url
+                    , type: 'post'
+                    , data: data
+                    , cache: false
+                    , processData: false
+                    , contentType: false
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            //删除
+            , contractDel: function (id,name) {
+                layer.confirm('是否删除合同文件【' + '' + name + '】？', {
+                    title: '删除'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../transaction/contract/file_delte.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {id:id,name:name}
+                        , success: function (data) {
+                            layer.close(load);
+                            layer.msg(data.message);
+                            if(data.success){
+                                fn.contract({id:id});
+                            }
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+            , contractSave: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/contract/file_save.json'
+                    , type: 'post'
+                    , data: data
+                    , cache: false
+                    , processData: false
+                    , contentType: false
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            , getLaunchDate:function (item){
+                return item.startTime +' ~ '+item.endTime;
+            }
+            , format: function (num) {
+                return (num+ '').replace(/(\d{1,3})(?=(\d{3})+(?:$|\.))/g,'$1,');
+            }
+            , payMoney:function (item){
+                //如果折扣未审核，支付金额为，订单金额
+                if (item.discountStatus!==1){
+                    return this.format(item.theoryMoney);
+                }else{
+                    return this.format(item.payMoney);
+                }
+            }
+            , windowOpen:function(item){
+                contractSelect = item;
+                admin.popup({
+                    type: 1
+                    , title: '待绑订单'
+                    , area: ['100','90%']
+                    , content: $('#order_body')
+                    , end:function(){
+                        $("#order_body").hide();
+                        tableRender.reload();
+                    }
+                });
+                fn.orderQuery();
+            }
+            , contractOpen:function(item){
+                orderSelect = item;
+                admin.popup({
+                    type: 1
+                    , title: '合同列表'
+                    , area: ['100','90%']
+                    , content: $('#contract_body')
+                    , end:function(){
+                        $("#contract_body").hide();
+                        table2Render.reload();
+                    }
+                });
+                fn.contractQuery();
+            }
+            , orderListOpen:function(item){
+                contractSelect = item;
+                admin.popup({
+                    type: 1
+                    , title: '已绑订单'
+                    , area: ['100','90%']
+                    , content: $('#list_body')
+                    , end:function(){
+                        $("#list_body").hide();
+                        tableRender.reload();
+                    }
+                });
+                fn.listQuery(item);
+            }
+            , orderQuery: function(){
+                orderRender.reload({
+                    where: {
+                          orderName:fn.getValue('#orderName_bind_query')
+                        , payStatus:fn.getValue('#payStatus_bind_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , contractQuery:function(){
+                contractRender.reload({
+                    where: {
+                          contractNo: fn.getValue('#body_contractNo_query')
+                        , contractTitle:fn.getValue('#body_contractTitle_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , allOrderQuery:function(){
+                table2Render.reload({
+                      url: '../../transaction/contract/order_list.json'
+                    , where: {
+                          orderId:fn.getValue('#orderId_query2')
+                        , orderName:fn.getValue('#orderName_query2')
+                        , payStatus:fn.getValue('#payStatus_query')
+                        , bindStatus: fn.getValue('#bindStatus_query')
+                        , examineStatus: fn.getValue('#examineStatus_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , listQuery: function(item){
+                listRender.reload({
+                    where: {
+                        contractId:item.id
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , doBind:function(data,fn){
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/contract/bind_order.json'
+                    , type: 'post'
+                    , contentType: "application/x-www-form-urlencoded;charset=UTF-8"
+                    , dataType: 'json'
+                    , data: data
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        fn();
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , delBind:function(data,fn){
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/contract/delete_bind.json'
+                    , type: 'post'
+                    , contentType: "application/x-www-form-urlencoded;charset=UTF-8"
+                    , dataType: 'json'
+                    , data: data
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        fn();
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+        };
+
+        const tableRender = table.render({
+            id: 'contract-table'
+            , elem: '#contract-table'
+            , toolbar: '#material-toolbar'
+            , url: '../../transaction/contract/info_list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'id', title: '内部Id', width: 120, hide: true}
+                    , {field: 'contractNo', title: '合同编号',width: 200}
+                    , {field: 'contractTitle', title: '合同标题',width: 200}
+                    , {field: 'remarks', title: '合同描述'}
+                    , {field: 'orderNumber', title: '已绑订单',width: 100,align: 'right',templet:'#order-tpl'}
+                    , {field: 'contractStatus', title: '合同状态', width: 100,align: 'center',templet:'#contractStatus-tpl'}
+                    , {field: 'createUser', title: '创建用户', width: 120, hide: true}
+                    , {field: 'createTime', title: '更新时间', width: 170, hide: true}
+                    , {field: 'updateTime', title: '更新时间', width: 170, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#material-tool', width: 180}
+                ]
+            ]
+        });
+
+        const contractRender = table.render({
+            id: 'body-contract-table'
+            , elem: '#body-contract-table'
+            , toolbar: '#body-contract-toolbar'
+            , url: '../../transaction/contract/info_list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'id', title: '内部Id', width: 120, hide: true}
+                    , {field: 'contractNo', title: '合同编号',width: 120}
+                    , {field: 'contractTitle', title: '合同标题',width: 150}
+                    , {field: 'remarks', title: '合同描述',width: 150}
+                    , {field: 'orderNumber', title: '已绑订单',width: 100,align: 'right',templet:'#order-tpl'}
+                    , {field: 'contractStatus', title: '合同状态', width: 100,align: 'center',templet:'#contractStatus-tpl'}
+                    , {field: 'createUser', title: '创建用户', width: 120, hide: true}
+                    , {field: 'createTime', title: '更新时间', width: 170, hide: true}
+                    , {field: 'updateTime', title: '更新时间', width: 170, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#body-contrac-tool', width: 100}
+                ]
+            ]
+        });
+
+        const orderRender = table.render({
+            id: 'order-table'
+            , elem: '#order-table'
+            , toolbar: '#order-toolbar'
+            , url: '../../transaction/contract/order_list.json?bindStatus=0'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120,hide: true}
+                    , {field: 'orderName', title: '订单名称', minWidth: 100}
+                    , {field: 'createUser', title: '投放用户', width: 100}
+                    , {field: 'materialUrl', title: '物料内容',align: 'center',width: 200,templet:function (d) {
+                        return rowShow(d);
+                    }}
+                    , {field: 'startTime', title: '投放时间', width: 200, align: 'center',templet:function (d) {return fn.getLaunchDate(d)}}
+                    , {field: 'payMoney', title: '支付金额(元)',align:'right', width: 110,templet:function (d) {return fn.payMoney(d)}}
+                    , {field: 'payStatus', align: 'center', title: '支付状态', width: 90,templet:'#pay-status-tpl'}
+                    // , {field: 'scheduleStatus', align: 'center', title: '排期审核', width: 90,templet:'#schedule-tpl'}
+                    // , {field: 'scheduleMsg', title: '排期意见',hide: true,width: 90}
+                    // , {field: 'examineStatus', align: 'center', title: '投放审核', width: 90,templet:'#status-tpl'}
+                    // , {field: 'examineMsg', title: '投放意见',hide: true,width: 90}
+                    // , {field: 'orderStatus', align: 'center', title: '订单状态', width: 90, templet: '#order-status-tpl'}
+                    , {title: '操作', align: 'center', toolbar: '#order-tool', width: 100,fixed:'right'}
+                ]
+            ]
+        });
+
+        const listRender = table.render({
+            id: 'list-table'
+            , elem: '#list-table'
+            , toolbar: '#list-toolbar'
+            , url: '../../transaction/contract/bind_list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120,hide: true}
+                    , {field: 'orderName', title: '订单名称', minWidth: 100}
+                    , {field: 'createUser', title: '投放用户', width: 100}
+                    , {field: 'materialUrl', title: '物料内容',align: 'center',width: 200,templet:function (d) {
+                        return rowShow(d);
+                    }}
+                    , {field: 'startTime', title: '投放时间', width: 200, align: 'center',templet:function (d) {return fn.getLaunchDate(d)}}
+                    , {field: 'payMoney', title: '支付金额(元)',align:'right', width: 110,templet:function (d) {return fn.payMoney(d)}}
+                    , {field: 'payStatus', align: 'center', title: '支付状态', width: 90,templet:'#pay-status-tpl'}
+                    // , {field: 'scheduleStatus', align: 'center', title: '排期审核', width: 90,templet:'#schedule-tpl'}
+                    // , {field: 'scheduleMsg', title: '排期意见',hide: true,width: 90}
+                    // , {field: 'examineStatus', align: 'center', title: '投放审核', width: 90,templet:'#status-tpl'}
+                    // , {field: 'examineMsg', title: '投放意见',hide: true,width: 90}
+                    // , {field: 'orderStatus', align: 'center', title: '订单状态', width: 90, templet: '#order-status-tpl'}
+                    , {title: '操作', align: 'center', toolbar: '#list-tool', width: 100,fixed:'right'}
+                ]
+            ]
+        });
+
+        const table2Render = table.render({
+            id: 'table2'
+            , elem: '#table2'
+            , toolbar: '#table2-toolbar'
+            , url: null
+            , data : []
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120,hide: true}
+                    , {field: 'orderName', title: '订单名称', minWidth: 120}
+                    , {field: 'createUser', title: '投放用户', width: 100}
+                    , {field: 'materialUrl', title: '物料内容',align: 'center',width: 150,templet:function (d) {
+                        return rowShow(d);
+                    }}
+                    , {field: 'startTime', title: '投放时间', width: 200, align: 'center',templet:function (d) {return fn.getLaunchDate(d)}}
+                    , {field: 'payMoney', title: '支付金额(元)',align:'right', width: 110,templet:function (d) {return fn.payMoney(d)}}
+                    , {field: 'payStatus', align: 'center', title: '支付状态', width: 90,templet:'#pay-status-tpl'}
+                    , {field: 'examineStatus', align: 'center', title: '投放审核', width: 90, templet: '#examine-status-tpl'}
+                    , {field: 'contractNo', title: '合同编号',width: 120,hide: true}
+                    , {field: 'contractTitle', title: '已绑合同',width: 120}
+                    , {title: '操作', align: 'center', toolbar: '#table2-tool',width: 140,fixed:'right'}
+                ]
+            ]
+        });
+
+        document.getElementById("contract-file").onchange=function(){
+            //1 创建文件读取对象
+            var reader=new FileReader();
+            //文件存储在file表单元素的files属性中，它是一个数组
+            //没有返回值，但是读取完毕后，将读取结果存储在对象的result中
+            var fil=document.getElementById("contract-file").files[0];
+            reader.readAsDataURL(fil);
+            //当读取成功后触发
+            reader.onload=function(){
+                form.on('submit(contract-submit)', function (data) {
+                    fn.contractSave(new FormData(document.getElementById("contract-form")), function () {
+                        fn.contract({id:data.field.id});
+                        $('#contract-form')[0].reset();
+                        form.val('contract-form', {id:data.field.id});
+                    });
+                });
+                $('#contract-submit').trigger('click');
+            };
+        };
+        //绑定工具栏事件
+        table.on('toolbar(contract-table)', function (obj) {
+            const items = table.checkStatus('contract-table').data;
+            if(obj.event === 'edit-toolbar'||obj.event === 'del-toolbar'){
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                }else{
+                    if(obj.event === 'edit-toolbar'){
+                        fn.edit(items[0]);
+                    }else if(obj.event === 'del-toolbar'){
+                        fn.del(items[0]);
+                    }
+                }
+            } else if (obj.event === 'add-toolbar') {
+                fn.edit();
+            } else if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(contract-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'contract-tool') {
+                fn.contract(item);
+            } else if (obj.event === 'orderOpen-tool'){
+                fn.windowOpen(item);
+            } else if(obj.event ==='order-list'){
+                fn.orderListOpen(item);
+            }
+        });
+
+        table.on('toolbar(order-table)', function (obj) {
+            if (obj.event === 'refresh-toolbar') {
+                orderRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(order-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'bind-tool') {
+                fn.doBind({contractId:contractSelect.id,orderId:item.orderId},function (){
+                    orderRender.reload();
+                });
+            }
+        });
+
+        table.on('toolbar(list-table)', function (obj) {
+            if (obj.event === 'refresh-toolbar') {
+                listRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(list-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'delBind-tool') {
+                fn.delBind({contractId:contractSelect.id,orderId:item.orderId},function(){
+                    listRender.reload();
+                });
+            }
+        });
+
+        table.on('toolbar(table2)', function (obj) {
+            if (obj.event === 'refresh-toolbar') {
+                table2Render.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(table2)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'delBind-tool') {
+                fn.delBind({contractId:item.contractId,orderId:item.orderId},function(){
+                    table2Render.reload();
+                });
+            }else if(obj.event === 'contractOpen-tool'){
+                fn.contractOpen(item);
+            }
+        });
+
+        table.on('toolbar(body-contract-table)', function (obj) {
+            if (obj.event === 'refresh-toolbar') {
+                contractRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(body-contract-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'bind-tool') {
+                fn.doBind({contractId:item.id,orderId:orderSelect.orderId},function (){
+                    contractRender.reload();
+                });
+            }
+        });
+
+        $('#query-field').on('click', function () {
+            fn.query();
+        });
+
+        $('#query2').on('click', function () {
+            fn.allOrderQuery();
+        });
+
+        $('#order_query').on('click', function () {
+            fn.orderQuery();
+        });
+
+        $('#body_contract_query').on('click', function () {
+            fn.contractQuery();
+        });
+
+        $('#order_init').on('click', function () {
+            fn.allOrderQuery();
+        });
+        $('#contract_init').on('click', function () {
+            fn.query();
+        });
+    });
+</script>
+</body>
+</html>

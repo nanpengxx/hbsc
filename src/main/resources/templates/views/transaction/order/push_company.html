@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, order-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/transaction/css/flowChart.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">公司绑定
+            <a id="fieldQuery" href="javascript:;" class="layui-a-tips" style="display: none;">更多查询条件</a>
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">订单编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="orderId_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">订单名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="orderName_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">投放用户</label>
+                    <div class="layui-input-inline">
+                        <input id="query_createUser" class="layui-input" readonly="readonly">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">支付状态</label>
+                    <div class="layui-input-inline">
+                        <select id = "payStatus_query" lay-filter = "payStatus_query" ></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">订单状态</label>
+                    <div class="layui-input-inline">
+                        <select id = "orderStatus_query" lay-filter = "orderStatus_query" ></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">所属公司</label>
+                    <div class="layui-input-inline">
+                        <select id="company_query" name="company_query" lay-filter="type_filter" lay-verify="required">
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">绑定状态</label>
+                    <div class="layui-input-inline">
+                        <select id="company_status_query">
+                            <option value="">请选择</option>
+                            <option value="1">未绑定</option>
+                            <option value="2">已绑定</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="order-table" lay-filter="order-table"></table>
+            <script type="text/html" id="order-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="set-toolbar">
+                        <i class="layui-icon">&#xe716;</i>绑定
+                    </button>
+                    <button class="layui-btn layui-bg-black layui-btn-sm" lay-event="reset-toolbar">
+                        <i class="layui-icon">&#xe674;</i>重置
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<form class="layui-form" id="set-form" lay-filter="set-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">订单名称</label>
+        <div class="layui-input-block">
+            <input type="hidden" name="orderId" class="layui-input">
+            <input type="text"  name="orderName" autocomplete="off" class="layui-input" disabled>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">公司绑定</label>
+        <div class="layui-input-block">
+            <select id="companyId" name="companyId" lay-filter="type_filter">
+                <option value="">请选择</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="set-submit" id="set-submit" value="确认">
+    </div>
+</form>
+
+<script type="text/html" id="pay-status-tpl">
+    {{# if(d.payStatus === 1){ }}
+    <span class="layui-badge layui-bg-red">{{'未支付'}}</span>
+    {{# }else if(d.payStatus === 2){ }}
+    <span class="layui-badge layui-bg-blue">{{'已支付'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="order-status-tpl">
+    {{# if(d.orderStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'正常'}}</span>
+    {{# }else if(d.orderStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'退款'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script type="text/html" id="type-tpl">
+    {{# if(d.type ===1){ }}
+    <span class="layui-badge layui-bg-orange">{{ d.typeExplain }}</span>
+    {{# }else if(d.type ===2){ }}
+    <span class="layui-badge layui-bg-blue">{{ d.typeExplain }}</span>
+    {{# }else{ }}
+    <span class="layui-badge layui-bg-green">{{ d.typeExplain }}</span>
+    {{# } }}
+</script>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/tableSelect/tableSelect.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table','laydate'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        var laydate = layui.laydate;
+        const tableSelect = layui.tableSelect;
+        var companyMap = new Map();
+
+        Date.prototype.format = function (fmt) {
+            var o = {
+                "M+": this.getMonth() + 1, //月份
+                "d+": this.getDate(), //日
+                "h+": this.getHours(), //小时
+                "m+": this.getMinutes(), //分
+                "s+": this.getSeconds(), //秒
+                "q+": Math.floor((this.getMonth() + 3) / 3), //季度
+                "S": this.getMilliseconds() //毫秒
+            };
+            if (/(y+)/.test(fmt)) fmt = fmt.replace(RegExp.$1, (this.getFullYear() + "").substr(4 - RegExp.$1.length));
+            for (var k in o)
+                if (new RegExp("(" + k + ")").test(fmt)) fmt = fmt.replace(RegExp.$1, (RegExp.$1.length == 1) ? (o[k]) : (("00" + o[k]).substr(("" + o[k]).length)));
+            return fmt;
+        }
+        const fn = {
+            format: function (num) {
+                return (num+ '').replace(/(\d{1,3})(?=(\d{3})+(?:$|\.))/g,'$1,');
+            },
+            payMoney:function (item){
+                return this.format(item.payMoney);
+            },
+            dump: function (item) {
+                if (item.length == 1) {
+                    form.val('set-form', item[0]);//表单赋值
+                } else {
+                    $('#set-form')[0].reset();//清空表单
+                    form.val('set-form', {orderName:"已选择【"+(item.length)+"】个订单"});//表单赋值
+                }
+            }
+            ,getLaunchDate:function (item){
+                return item.startTime +' ~ '+item.endTime;
+            }
+            ,getValue:function (item) {
+                return $(item).val();
+            }
+            ,getCompanyName(map,key){
+                if(key == null||key == ''||key == 'undefined'){
+                    return '';
+                }
+                if(map.has(key)){
+                    return map.get(key);
+                }else{
+                    return key;
+                }
+            }
+            ,query: function () {
+                tableRender.reload({
+                     url:'../../transaction/push/order/query.json'
+                    ,where: {
+                         orderName:fn.getValue('#orderName_query')
+                        ,orderId:fn.getValue('#orderId_query')
+                        ,createUser:fn.getValue('#query_createUser')
+                        ,payStatus:fn.getValue('#payStatus_query')
+                        ,orderStatus:fn.getValue('#orderStatus_query')
+                        ,companyId:fn.getValue('#company_query')
+                        ,companyStatus: fn.getValue("#company_status_query")
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            ,selectInit:function (){
+                $('#payStatus_query').empty().append(new Option('请选择', ''));
+                $('#payStatus_query').append(new Option('未支付', '1'));
+                $('#payStatus_query').append(new Option('已支付', '2'));
+
+                $('#orderStatus_query').empty().append(new Option('请选择', ''));
+                $('#orderStatus_query').append(new Option('正常', '1'));
+                $('#orderStatus_query').append(new Option('退款', '2'));
+                form.render("select");
+            }
+            ,companyInit: function () {
+                admin.req({
+                    url: '../../admin/user/company/company.json'
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (data) {
+                        if (data.success) {
+                            layui.each(data.data, function (index, item) {
+                                $('#companyId').append(fn.option(item.company, item.id));
+                                $('#company_query').append(fn.option(item.company, item.id));
+                                companyMap.set(item.id,item.company);
+                            });
+                            form.render("select");
+                        }
+                    }
+                });
+            }
+            , set: function (item) {
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: '公司绑定'
+                    , area: ['100','100']
+                    , content: $('#set-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(set-submit)', function (data) {
+                            fn.save(item,data.field, function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#set-submit').trigger('click');
+                    }
+                });
+            }
+            ,save: function (item,data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/push/company/set.json?companyId='+data.companyId
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: 'put'
+                    , data: JSON.stringify(item)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , load: function () {
+                fn.selectInit();
+            }
+        };
+        fn.companyInit();
+        tableSelect.render({
+            elem: '#query_createUser',
+            checkedKey: 'name',
+            searchKey: 'name',
+            searchPlaceholder: '用户名称搜索',
+            table: {
+                url: '../../admin/user/list.json?type=1',
+                cols: [
+                    [
+                        {type: 'radio', title: ''}
+                        , {field: 'name', title: '用户名称'}
+                        , {field: 'type', title: '用户类型', align: 'center', width: 100, templet: '#type-tpl'}
+                    ]
+                ],
+                request: {
+                    pageName: 'page',
+                    limitName: 'limit'
+                }
+                ,parseData : function(res) { //res
+                    var result =  {
+                        "code" : res.code,
+                        "msg" : res.message,
+                        "count" : res.total,
+                        "data" : res.data
+                    }
+                    return result;
+                }
+            },
+            done: function (elem, data) {
+                $("#query_createUser").val(data.data[0].name);
+            }
+        })
+        const tableRender = table.render({
+            id: 'order-table'
+            , elem: '#order-table'
+            , toolbar: '#order-toolbar'
+            , url: '../../transaction/push/order/query.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'checkbox', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120,hide: true}
+                    , {field: 'orderName', title: '订单名称',minWidth: 150}
+                    , {field: 'createUser', title: '投放用户', width: 150}
+                    , {field: 'startTime', title: '投放时间', width: 200, align: 'center',templet:function (d) {return fn.getLaunchDate(d)}}
+                    , {field: 'tackleType', title: '支付金额(元)',align:'right',width: 120,templet:function (d) {return fn.payMoney(d)}}
+                    , {field: 'payStatus', align: 'center', title: '支付状态', width: 90,templet:'#pay-status-tpl'}
+                    , {field: 'orderStatus', align: 'center', title: '订单状态', width: 90, templet: '#order-status-tpl'}
+                    , {field: 'tackleType', title: '投放备注',width: 120,hide: true}
+                    , {field: 'companyId', title: '所属公司',width: 200,templet:function (d) {return fn.getCompanyName(companyMap,d.companyId);}}
+                ]
+            ]
+        });
+        //绑定工具栏事件
+        table.on('toolbar(order-table)', function (obj) {
+            const items = table.checkStatus('order-table').data;
+            if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }else if(obj.event === 'reset-toolbar'){
+                $('#orderId_query').val('');
+                $('#orderName_query').val('');
+                $('#query_createUser').val('');
+                const select = 'dd[lay-value=""]';
+                $('#payStatus_query').siblings("div.layui-form-select").find('dl').find(select).click();
+                $('#orderStatus_query').siblings("div.layui-form-select").find('dl').find(select).click();
+                $('#company_query').siblings("div.layui-form-select").find('dl').find(select).click();
+                $('#company_status_query').siblings("div.layui-form-select").find('dl').find(select).click();
+
+            }else if (obj.event === 'set-toolbar'){
+                if (items.length <= 0) {
+                    layer.msg("请选择要操作的订单！");
+                }else if(obj.event === 'set-toolbar'){
+                    fn.set(items);
+                }
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(order-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'set-tool') {
+                fn.set(item);
+            }
+        });
+        $('#query-field').on('click', function () {
+            fn.query();
+        });
+        if ($("div[name='fieldBoxQuery']").length > 0) {
+            $('#fieldQuery').show(function () {
+                $('#fieldQuery').on('click', function () {
+                    $("div[name='fieldBoxQuery']").toggle();
+                });
+            });
+        }
+        fn.load();
+    });
+</script>
+</body>
+</html>

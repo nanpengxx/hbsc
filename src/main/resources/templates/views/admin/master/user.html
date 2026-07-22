@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            用户管理<a id="fieldQuery" href="javascript:;" class="layui-a-tips" style="display: none;">更多查询条件</a>
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">姓名</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_name" class="layui-input" placeholder="姓名">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">用户名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_username" class="layui-input" placeholder="用户名称">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">公司名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_company" class="layui-input" placeholder="公司名称">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">创建用户</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_createUser" class="layui-input" placeholder="创建用户">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">用户类型</label>
+                    <div class="layui-input-inline">
+                        <select name="s_type"  id="s_type">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">部门</label>
+                    <div class="layui-input-inline">
+                        <select name="s_department"  id="s_department">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="user-table" lay-filter="user-table"></table>
+            <script type="text/html" id="user-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="add-toolbar">
+                        <i class="layui-icon">&#xe654;</i>添加
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="reset-toolbar">
+                        <i class="layui-icon">&#xe673; </i>重置密码
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="user-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit-tool">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del-tool">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="attr-tpl">
+                {{# if(d.attrId === 1){ }}
+                <span class="layui-badge layui-bg-green">{{ d.attrExplain }}</span>
+                {{# }else if(d.attrId === 2){ }}
+                <span class="layui-badge layui-bg-blue">{{ d.attrExplain }}</span>
+                {{# }else{ }}
+                <span class="layui-badge-rim">{{ d.attrExplain }}</span>
+                {{# } }}
+            </script>
+            <script type="text/html" id="status-tpl">
+                {{# if(d.statusId === 1){ }}
+                <span class="layui-badge-rim">{{ d.statusExplain }}</span>
+                {{# }else if(d.statusId === 2){ }}
+                <span class="layui-badge layui-bg-gray">{{ d.statusExplain }}</span>
+                {{# }else{ }}
+                <span class="layui-badge-rim">{{ d.statusExplain }}</span>
+                {{# } }}
+            </script>
+            <script type="text/html" id="type-tpl">
+                {{# if(d.type ===1){ }}
+                <span class="layui-badge layui-bg-orange">{{ d.typeExplain }}</span>
+                {{# }else if(d.type ===2){ }}
+                <span class="layui-badge layui-bg-blue">{{ d.typeExplain }}</span>
+                {{# }else{ }}
+                <span class="layui-badge layui-bg-green">{{ d.typeExplain }}</span>
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="user-form" lay-filter="user-form" style="display: none;">
+    <input type="hidden" th:value="${session.admin_session.type}" id="s_user_type"/>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>用户姓名</label>
+        <div class="layui-input-block">
+            <input type="text" id="name" name="name" lay-verify="required" placeholder="请输入用户姓名" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>用户名称</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <input type="text" id="username" name="username" lay-verify="required" placeholder="请输入用户名称"
+                   autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>手机号码</label>
+        <div class="layui-input-block">
+            <input type="text" id="mobile" name="mobile" lay-verify="phone" placeholder="请输入手机号码" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>邮箱地址</label>
+        <div class="layui-input-block">
+            <input type="text" id="email" name="email" lay-verify="email" placeholder="请输入邮箱地址" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: #ff0000">*</span>公司名称</label>
+        <div class="layui-input-block">
+            <input type="text" id="company" name="company" lay-verify="required" placeholder="请输入公司名称" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <div class="layui-inline">
+            <label class="layui-form-label">用户属性</label>
+            <div class="layui-input-inline" style="width: 100px;">
+                <select id="attrId" name="attrId" lay-filter="attrId_filter" lay-verify="required"></select>
+            </div>
+        </div>
+        <div class="layui-inline">
+            <label class="layui-form-label">用户状态</label>
+            <div class="layui-input-inline" style="width: 100px;">
+                <select id="statusId" name="statusId" lay-verify="required"></select>
+            </div>
+        </div>
+    </div>
+    <div class="layui-form-item" id="div_department">
+        <label class="layui-form-label">用户部门</label>
+        <div class="layui-input-block">
+            <select name="departmentId"  id="departmentId">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item" >
+        <label class="layui-form-label">用户类型</label>
+        <div class="layui-input-block" >
+            <select id="type" name="type" lay-filter="type_filter"  lay-verify="required"></select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">选择分组</label>
+        <div class="layui-input-block">
+            <div id="userGroup"></div>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="user-submit" id="user-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/layui-admin/modules/xm-select.js}"></script>
+<script th:src="@{/views/admin/master/js/user.js}"></script>
+</body>
+</html>
+
+

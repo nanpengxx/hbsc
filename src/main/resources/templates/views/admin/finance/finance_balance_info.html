@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            账户余额
+            <div class="layui-btn-group layuiadmin-btn-group">
+                <!--/*@thymesVar id="userType" type="userType"*/-->
+                <a id="bnt-supply-withdrawal" th:if="${userType}==3" class="layui-btn layui-btn-xs layui-btn-normal">佣金提现</a>
+                <a id="bnt-supply-refund" class="layui-btn layui-btn-xs layui-btn-normal">申请退款</a>&nbsp;
+                <a id="bnt-refund" class="layui-btn layui-btn-xs layui-btn-danger">撤销退款</a>&nbsp;
+                <a id="bnt-refresh" class="layui-btn layui-btn-xs layui-btn-warm">刷新</a>&nbsp;
+            </div>
+        </div>
+        <div class="layui-card-body">
+            <form class="layui-form" id="finance-balance-form" lay-filter="finance-balance-form" style="padding: 15px;">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">账户余额:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="totalBalance" name="totalBalance" lay-verify="required"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">佣金收入:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="bonusAmount" name="bonusAmount" lay-verify="required"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">授信额度:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="creditAmount" name="creditAmount"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">冻结金额:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="frozenAmount" name="frozenAmount" lay-verify="required"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">充值时间:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="lastTime" name="lastTime" lay-verify="required"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">充值次数:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="rechargeNumbers" name="rechargeNumbers" lay-verify="required"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">累计消费:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="consumeAmount" name="consumeAmount" lay-verify="required"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">累计充值:</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="totalAmount" name="totalAmount" lay-verify="required"
+                               autocomplete="off" style="border:none" class="layui-input" disabled>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<form class="layui-form" id="balance-supply-form" lay-filter="balance-supply-form"
+      style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>金&nbsp;&nbsp;额</label>
+        <div class="layui-input-block">
+            <input type="text" id="s_totalAmount" name="totalAmount" lay-verify="required|number"
+                   placeholder="请输入退款金额" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="supply-submit" id="supply-submit" value="确认">
+    </div>
+</form>
+<form class="layui-form" id="balance-withdrawal-form" lay-filter="balance-withdrawal-form"
+      style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>金&nbsp;&nbsp;额</label>
+        <div class="layui-input-block">
+            <input type="text" id="s_withdrawalAmount" name="withdrawalAmount" lay-verify="required|number"
+                   placeholder="请输入退款金额" onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">开户行</label>
+        <div class="layui-input-block">
+            <input type="text" id="bankName" name="bankName" placeholder="请输入开户行" autocomplete="off" class="layui-input layui-disabled" >
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">银行账户</label>
+        <div class="layui-input-block">
+            <input type="text" id="bankNo" name="bankNo" placeholder="请输入银行账户" autocomplete="off" class="layui-input layui-disabled" >
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">收款单位</label>
+        <div class="layui-input-block">
+            <input type="text" id="financeCompany" name="financeCompany"  placeholder="请输入收款单位或个人姓名" autocomplete="off" class="layui-input layui-disabled" >
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="withdrawal-submit" id="withdrawal-submit" value="确认">
+    </div>
+</form>
+<form class="layui-form" id="password-form" lay-filter="password-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">账户密码</label>
+        <div class="layui-input-block">
+            <input type="password" id="passWord" name="passWord" lay-verify="required" placeholder="请输入原密码" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="password-submit" id="password-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/admin/js/finance_balance_info.js}"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, order-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/transaction/css/flowChart.css}" media="all">
+</head>
+<body>
+<input id = "userType" type="hidden" th:value="${userType}"/>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">售后审核
+            <!--<a id="fieldQuery" href="javascript:;" class="layui-a-tips" style="display: none;">更多查询条件</a>-->
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">售后类型</label>
+                    <div class="layui-input-inline">
+                        <select id = "tackleType_query">
+                            <option value="">请选择</option>
+                            <option value="1">订单换刊</option>
+                            <option value="2">订单退款</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">订单编号</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="orderId_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">订单名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="orderName_query" placeholder="">
+                    </div>
+                </div>
+
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="order-table" lay-filter="order-table"></table>
+            <script type="text/html" id="order-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="examine-toolbar">
+                        <i class="layui-icon">&#xe672</i>售后审核
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="set-tool">
+                        <i class="layui-icon">&#xe65f;</i>审核进度
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="order-tool">
+
+
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="examine-tool">
+                        <i class="layui-icon">&#xe672;</i>售后审核
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="set-tool">
+                        <i class="layui-icon">&#xe65f;</i>审核进度
+                    </button>
+                </div>
+
+            </script>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="order-form" lay-filter="order-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>售后审核</label>
+        <div class="layui-input-block">
+            <select name="examineStatus" lay-filter="examineStatus" lay-verify="required">
+                <option value="0">待审</option>
+                <option value="1">通过</option>
+                <option value="2">拒绝</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">审核意见</label>
+        <div class="layui-input-block">
+            <input type="hidden" name="id" class="layui-input">
+            <textarea placeholder="请输入内容" name="examineMsg" class="layui-textarea"></textarea>
+        </div>
+    </div>
+
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="order-submit" id="order-submit" value="确认">
+    </div>
+</form>
+
+<div class="flowChart" id = "examine_speed_div" lay-filter="examine_speed_div" style="display: none">
+    <!--左侧轴-->
+    <div class="flowChart-left">
+        <!--虚线-->
+        <div class="dashed"></div>
+    </div>
+    <!--右侧内容-->
+    <div class="flowChart-right" id = 'speed_div'>
+        <!--一个节点-->
+    </div>
+</div>
+<script type="text/html" id="url-tpl">
+    {{# if(d.materialType === 1){ }}
+    <img lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">
+    {{# }else if(d.materialType === 2){ }}
+    <video lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">您的浏览器不支持播放该视频</video>
+    {{# }else{ }}
+    <p>未知！</p>
+    {{# } }}
+</script>
+<script type="text/html" id="status-tpl">
+    {{# if(d.discountStatus === 0){ }}
+    <span class="layui-badge layui-bg-orange" >{{'待审'}}</span>
+    {{# }else if(d.discountStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue" >{{'通过'}}</span>
+    {{# }else if(d.discountStatus === 2){ }}
+    <span class="layui-badge layui-bg-red" >{{'拒绝'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim" >{{'未知'}}</span>
+    {{# } }}
+</script>
+
+<script type="text/html" id="tackle-status">
+    {{# if(d.tackleStatus === 2){ }}
+    <span class="layui-badge layui-bg-orange" >{{'已撤销'}}</span>
+    {{# }else if(d.tackleStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue" >{{'处理中'}}</span>
+    {{# }else if(d.tackleStatus === 0){ }}
+    <span class="layui-badge layui-bg-red" >{{'已完结'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim" >{{'未知'}}</span>
+    {{# } }}
+</script>
+
+
+<script type="text/html" id="tackle-type">
+    {{# if(d.tackleType === 1){ }}
+    <span class="layui-badge layui-bg-blue" >{{'换刊'}}</span>
+    {{# }else if(d.tackleType === 2){ }}
+    <span class="layui-badge layui-bg-red" >{{'退款'}}</span>
+    {{# }else if(d.tackleType === 3){ }}
+    <span class="layui-badge layui-bg-orange" >{{'其他'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim" >{{'未知'}}</span>
+    {{# } }}
+</script>
+
+<script type="text/html" id="pay-status-tpl">
+    {{# if(d.payStatus === 1){ }}
+    <span class="layui-badge layui-bg-red">{{'未支付'}}</span>
+    {{# }else if(d.payStatus === 2){ }}
+    <span class="layui-badge layui-bg-blue">{{'已支付'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table','laydate'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        var laydate = layui.laydate;
+        const fn = {
+            getUrlArg:function(key){
+                var query = fn.UrlDecode(window.location.search.substring(1));
+                var vars = query.split("&");
+                for (var i=0;i<vars.length;i++) {
+                    var pair = vars[i].split("=");
+                    if(pair[0] == key){return pair[1];}
+                }
+            }
+            ,UrlDecode:function(zipStr){
+                var uzipStr="";
+                for(var i=0;i<zipStr.length;i++){
+                    var chr = zipStr.charAt(i);
+                    if(chr == "+"){
+                        uzipStr+=" ";
+                    }else if(chr=="%"){
+                        var asc = zipStr.substring(i+1,i+3);
+                        if(parseInt("0x"+asc)>0x7f){
+                            uzipStr+=decodeURI("%"+asc.toString()+zipStr.substring(i+3,i+9).toString());
+                            i+=8;
+                        }else{
+                            uzipStr+=AsciiToString(parseInt("0x"+asc));
+                            i+=2;
+                        }
+                    }else{
+                        uzipStr+= chr;
+                    }
+                }
+                return uzipStr;
+            }
+            ,format: function (num) {
+                return (num+ '').replace(/(\d{1,3})(?=(\d{3})+(?:$|\.))/g,'$1,');
+            },
+            dump: function (item) {
+                if (item) {
+                    form.val('order-form', item);//表单赋值
+                    switch ($('#userType').val()){
+                        case '1':
+                            form.val('order-form', {id:item.id,examineStatus:item.salesExamine,examineMsg:item.salesMsg});
+                            break;
+                        case '2':
+                            form.val('order-form', {id:item.id,examineStatus:item.marketExamine,examineMsg:item.marketMsg});
+                            break;
+                        case '3':
+                            form.val('order-form', {id:item.id,examineStatus:item.adminExamine,examineMsg:item.adminMsg});
+                            break;
+                    }
+                } else {
+                    $('#order-form')[0].reset();//清空表单
+                }
+            }
+            ,timeInit:function (){
+                laydate.render({
+                    elem: '#startTime'
+                    ,range: true
+                });
+            }
+            ,getMoney:function(val){
+                if(val){
+                    return val+" (元)";
+                }else{
+                    return "未选点！";
+                }
+            }
+            ,getLaunchDate:function (item){
+                return item.startTime +' ~ '+item.endTime;
+            }
+            ,getValue:function (item) {
+                return $(item).val();
+            }
+            ,query: function () {
+                tableRender.reload({
+                    where: {
+                        orderName:fn.getValue('#orderName_query')
+                        ,orderId:fn.getValue('#orderId_query')
+                        ,tackleType:fn.getValue('#tackleType_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            ,examineSpeed:function(item){
+                $("#speed_div").html("");
+                if(item.tackleType == 1){
+                    $("#speed_div").append(fn.getContent(item.salesExamine,item.salesMsg,item.salesTime,'销售审核'));
+                    $("#speed_div").append(fn.getContent(item.marketExamine,item.marketMsg,item.marketTime,'市场审核'));
+                    $("#speed_div").append(fn.getContent(item.adminExamine,item.adminMsg,item.adminTime,'三川审核'));
+                }else if(item.tackleType == 2){
+                    $("#speed_div").append(fn.getContent(item.salesExamine,item.salesMsg,item.salesTime,'销售审核'));
+                    $("#speed_div").append(fn.getContent(item.adminExamine,item.adminMsg,item.adminTime,'三川审核'));
+                }
+            }
+            ,getContent:function(status,msg,time,role){
+                const t = [];
+                t.push('<div class="oneNode">');
+                if(status==0) {
+                    t.push('   <div class="check check-warning">待审</div><div class="tag-boder"><div class="tag"></div></div>');
+                }else if(status==1){
+                    t.push('   <div class="check check-success">同意</div><div class="tag-boder"><div class="tag"></div></div>');
+                }else if(status==2){
+                    t.push('   <div class="check check-danger">拒绝</div><div class="tag-boder"><div class="tag"></div></div>');
+                }
+                t.push('    <div class="NodeDetail">');
+                t.push('       <div class="NodeDetail-title">');
+                if(role=='销售审核'){
+                    t.push('            <img src="../../views/transaction/images/headImg1.png"/>');
+                }else if(role=='市场审核'){
+                    t.push('            <img src="../../views/transaction/images/headImg2.png"/>');
+                }else if(role=='三川审核'){
+                    t.push('            <img src="../../views/transaction/images/headImg3.png"/>');
+                }
+                t.push('            <div class="details">');
+                t.push('                <h4>'+role+'</h4>');
+                t.push('            </div>');
+                t.push('        </div>');
+                t.push('        <div class="NodeDetail-content">');
+                t.push('            <span class="badge">审核意见:</span>');
+                if(msg){
+                    t.push('           <p>'+msg+'</p>');
+                }
+                t.push('       </div>');
+                t.push('        <div class="NodeDetail-footer">');
+                if(time){
+                    t.push('            <span>'+time+'</span>');
+                }
+                t.push('        </div>');
+                t.push('    </div>');
+                t.push('</div>');
+                return t.join(' ');
+            }
+            //打开编辑窗口
+            , edit: function (item) {
+                fn.examineSpeed(item);
+                admin.popup({
+                    type: 1
+                    , title: '审核进度'
+                    , area: ['400px','100']
+                    , content: $('#examine_speed_div')
+                });
+            }
+           ,examine:function (item){
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: '售后审核'
+                    , area: '100'
+                    , content: $('#order-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(order-submit)', function (data) {
+                            fn.save(data.field, function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#order-submit').trigger('click');
+                    }
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/tackle/examine_save.json'
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: 'put'
+                    , data: JSON.stringify(data)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            ,selectInit:function (){
+                $('#discountStatus_query').empty().append(new Option('请选择', ''));
+                $('#discountStatus_query').append(new Option('待审', '0'));
+                $('#discountStatus_query').append(new Option('通过', '1'));
+                $('#discountStatus_query').append(new Option('拒绝', '2'));
+                $('#payStatus_query').empty().append(new Option('请选择', ''));
+                $('#payStatus_query').append(new Option('未支付', '1'));
+                $('#payStatus_query').append(new Option('已支付', '2'));
+                form.render("select");
+            }
+            , load: function () {
+                fn.timeInit();
+                fn.selectInit();
+            }
+            , del: function (item) {
+                layer.confirm('是否撤销【' + item.orderName + '】的售后申请？', {
+                    title: '确认'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../transaction/tackle/delete.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {id: item.id}
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            tableRender.reload();
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+        };
+        let url = '../../transaction/tackle/examine_list.json';
+        const orderId = fn.getUrlArg('orderId');
+        if(orderId){
+            $('#orderId_query').val(orderId);
+            url = url+"?orderId="+orderId;
+        }
+        const tableRender = table.render({
+            id: 'order-table'
+            , elem: '#order-table'
+            , toolbar: '#order-toolbar'
+            , url: url
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'orderId', title: '订单号', width: 120,hide: true}
+                    , {field: 'orderName', title: '订单名称', width: 200}
+                    , {field: 'createUser', title: '申请用户', width: 120}
+                    , {field: 'tackleType', title: '售后类型',width: 120,templet:'#tackle-type',align: 'center'}
+                    , {field: 'materialUrl', title: '售后内容',minWidth: 220,templet: function (d) {
+                        if(d.tackleType==1){
+                            const t = [];
+                            t.push('<span style="float:left">申请换刊：</span>')
+                            t.push(rowShowByUrl(d.materialUrl));
+                            t.push('<img src="../transaction/images/replace.png" height="100%" style="float:left;padding: 5px"/> ');
+                            t.push(rowShowByUrl(d.newMaterialUrl));
+                            return t.join(' ');
+                        }else if(d.tackleType==2){
+                            return '申请退款，退款金额：'+(d.refundMoney + '').replace(/(\d{1,3})(?=(\d{3})+(?:$|\.))/g, '$1,')+'元';
+                        }else{
+                            return '';
+                        }
+                    }}
+                    , {field: 'tackleRemarks', title: '申请原因',width: 120}
+                    , {field: 'tackleTime', title: '申请时间',width: 170,hide: true}
+                    , {field: 'tackleStatus', title: '售后状态',width: 120,templet:'#tackle-status',align: 'center'}
+                    , {field: 'startTime', title: '投放时间', align: 'center',width: 200, templet: function (d) {return fn.getLaunchDate(d)},hide: true}
+                    , {field: 'payMoney', title: '支付金额(元)',align:'right',width: 110,templet:function (d) {return fn.format(d.payMoney)},hide: true}
+                    , {field: 'payStatus', align: 'center', title: '支付状态', width: 90,templet:'#pay-status-tpl',hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#order-tool', width: 200}
+                ]
+            ]
+        });
+        //绑定工具栏事件
+        table.on('toolbar(order-table)', function (obj) {
+            const items = table.checkStatus('order-table').data;
+            if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }else if (obj.event === 'set-tool'||obj.event === 'del-toolbar'||obj.event === 'examine-toolbar'){
+                if (items.length <= 0) {
+                    layer.msg("请选择要操作的订单！");
+                }else if(obj.event === 'set-tool'){
+                    fn.edit(items[0]);
+                }else if(obj.event === 'del-toolbar'){
+                    fn.del(items[0]);
+                }else if(obj.event === 'examine-toolbar'){
+                    fn.examine(items[0]);
+                }
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(order-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'set-tool') {
+                fn.edit(item);
+            }else if (obj.event === 'show-img-old') {
+                showImg('../../' + obj.data.materialUrl, false, obj.data.materialType);
+            }else if (obj.event === 'show-img-new') {
+                showImg('../../' + obj.data.newMaterialUrl, false, obj.data.newMaterialType);
+            }else if(obj.event === 'examine-tool'){
+                fn.examine(item);
+            }
+        });
+        $('#query-field').on('click', function () {
+            fn.query();
+        });
+        if ($("div[name='fieldBoxQuery']").length > 0) {
+            $('#fieldQuery').show(function () {
+                $('#fieldQuery').on('click', function () {
+                    $("div[name='fieldBoxQuery']").toggle();
+                });
+            });
+        }
+        fn.load();
+    });
+</script>
+</body>
+</html>

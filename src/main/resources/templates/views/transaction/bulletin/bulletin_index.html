@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/bulletin/css/index.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <style>
+        .layui-laypage a, .layui-laypage span {
+            background-color: #0f1d59;
+            color: white;
+            line-height: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+<input id="orderId" type="hidden" th:value="${orderInfo.orderId}"/>
+<input id="province" type="hidden" />
+<input id="orderName" type="hidden" th:value="${orderInfo.orderName}"/>
+<div class="canvas" style="opacity: .2">
+    <iframe frameborder="0" th:src="@{/bulletin/js/shadow.html}" style="width: 100%; height: 100%"></iframe>
+</div>
+<header>
+    <h1></h1>
+    <div class="showTime">当前时间：<span></span></div>
+</header>
+<section class="mainbox">
+    <div class="column">
+        <div class="panel">
+            <h2>订单进度</h2>
+            <div class="pro" id="pro" style="width: 100%;height: 75%"></div>
+            <div class="panel-footer"></div>
+        </div>
+        <div class="panel">
+            <h2>订单物料</h2>
+            <table>
+                <tr>
+                    <td style="text-align: center"><img id = 'back_btn' style="width: 0.5rem" src="https://ads-list.oss-cn-beijing.aliyuncs.com/mini_program/image/icons/back.png"></td>
+                    <td style="text-align: center">
+                        <div id="material_div" style="height: 3rem;text-align:center;"></div>
+                    </td>
+                    <td style="text-align: center"><img id = 'next_btn'  style="width: 0.5rem" src="https://ads-list.oss-cn-beijing.aliyuncs.com/mini_program/image/icons/next.png?t=2"></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td style="text-align: center">
+                        <span id="index_span"></span>
+                    </td>
+                    <td></td>
+                </tr>
+            </table>
+            <div class="panel-footer">
+
+            </div>
+
+        </div>
+        <div class="panel">
+            <h2>酒店照片</h2>
+            <div class="layui-carousel" id="ID-carousel-demo-image"
+                 style="text-align: center;background:rgba(0, 0, 0, 0);">
+                <!--                <div carousel-item>
+                                    <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/500119/2627ACFD7200/2627ACFD7200_3_1672211153296.jpg" style="height: 100%"></div>
+                                    <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/320901/4A62EE6E7DED/4A62EE6E7DED_3_1690436343240.jpg" style="height: 100%"></div>
+                                    <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/420202/EA8AA4839EBD/EA8AA4839EBD_4_1690421411459.jpg" style="height: 100%"></div>
+                                    <div style="background:rgba(0, 0, 0, 0);"><img src="https://file.hebsckj-hotel.com/Terminal/500110/AA10C63BC341/AA10C63BC341_1_1690366557227.jpg" style="height: 100%"></div>
+                                </div>-->
+            </div>
+            <div class="panel-footer"></div>
+        </div>
+    </div>
+    <div class="column">
+        <div class="no">
+            <div class="no-hd">
+                <ul>
+                    <li id='hotelSum'></li>
+                    <li id='onlineSum'></li>
+                </ul>
+            </div>
+            <div class="no-bd">
+                <ul>
+                    <li>酒店投放总量</li>
+                    <li>在线酒店总量</li>
+                </ul>
+            </div>
+        </div>
+        <div class="map">
+            <div id="back_div" style="margin-right:40px;float:right;display: none"><img id="back" th:src="@{/bulletin/images/return.png}" style="height:24px;position: absolute;z-index: 99999;">
+            </div>
+            <div class="chart" id="china-map"></div>
+            <div class="map1"></div>
+            <div class="map2"></div>
+            <div class="map3"></div>
+        </div>
+    </div>
+    <div class="column">
+        <div class="panel">
+            <h2>点位分布城市</h2>
+            <div id="city_div" class="city_list"></div>
+            <div class="panel-footer"></div>
+        </div>
+        <div class="panel" style="height: 7.9rem;">
+            <h2>酒店列表<span style="float: right">  <button type="button" id="down" class="layui-btn layui-btn-xs  layui-btn-radius">导出</button></span></h2>
+            <div id="poi_list" class="hotel_list"></div>
+            <div id="demo-laypage-theme-1"></div>
+            <div class="panel-footer"></div>
+        </div>
+    </div>
+</section>
+<script th:src="@{/home/js1/jquery.min.js}"></script>
+<script th:src="@{/echarts/echarts.min.js}"></script>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/bulletin/js/flexible.js}"></script>
+<script th:src="@{/bulletin/js/china.js}"></script>
+<script th:src="@{/bulletin/js/myMap.js}"></script>
+<script th:src="@{/bulletin/js/progress.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'layer', 'carousel', 'element', 'laypage'], function () {
+        var admin = layui.admin;
+        var carousel = layui.carousel;
+        var element = layui.element;
+        var myChart = echarts.init(document.getElementById('china-map'));
+        var oBack = document.getElementById("back");
+        var laypage = layui.laypage;
+        var provinces = ['shanghai', 'hebei', 'shanxi', 'neimenggu', 'liaoning', 'jilin', 'heilongjiang', 'jiangsu', 'zhejiang', 'anhui', 'fujian', 'jiangxi', 'shandong', 'henan', 'hubei', 'hunan', 'guangdong', 'guangxi', 'hainan', 'sichuan', 'guizhou', 'yunnan', 'xizang', 'shanxi1', 'gansu', 'qinghai', 'ningxia', 'xinjiang', 'beijing', 'tianjin', 'chongqing', 'xianggang', 'aomen'];
+        var provincesText = ['上海', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江', '江苏', '浙江', '安徽', '福建', '江西', '山东', '河南', '湖北', '湖南', '广东', '广西', '海南', '四川', '贵州', '云南', '西藏', '陕西', '甘肃', '青海', '宁夏', '新疆', '北京', '天津', '重庆', '香港', '澳门'];
+        var toolTipData = [];
+        var seriesData = [];
+        var provinceData = [];
+        var seriesDataPro = [];
+        var max = 0;
+        var min = 0; // 侧边最大值最小值
+        var maxSize4Pin = 40,
+            minSize4Pin = 30;
+        var mapName = '';
+        var materialList = [];
+        var materialIndex = 0;
+
+        var pro = new progress({
+            height: 30,//进度条高度
+            bgColor: "#4789F1",//背景颜色
+            proColor: "#62CCF9",//前景颜色
+            fontColor: "#FFFFFF",//显示字体颜色
+            val: 0,
+            text: "#*val*#%",//显示文字信息
+            showPresent: true,
+            completeCallback: function (val) {
+                /*console.log('已完成');*/
+            },
+            changeCallback: function (val) {
+                /*console.log('当前进度为'+val+'%');*/
+            }
+        });
+        //document.getElementsByClassName('pro')[0].appendChild(pro.getBody());
+        var fn = {
+            setTitle: function () {
+                var bulletionName = "【" + $("#orderName").val() + "】项目看板"
+                document.title = bulletionName;
+                $("h1").html(bulletionName);
+            }
+            , timeShow() {
+                (function (fn) {
+                    fn();
+                    setInterval(fn, 1000);
+                })(function () {
+                    var dt = new Date();
+                    document.querySelector(".showTime span").innerHTML =
+                        dt.getFullYear() + "年" +
+                        (dt.getMonth() + 1) + "月" +
+                        dt.getDate() + "日-" +
+                        dt.getHours() + "时" +
+                        dt.getMinutes() + "分" +
+                        dt.getSeconds() + "秒";
+                });
+            }
+            , hotelCount: function (val) {
+                $("#hotelSum").text(val);
+                $("#onlineSum").text(val);
+            }
+            , progress: function (val) {
+                pro.update(val);
+            }
+            , materialShow: function (item) {
+                materialList = item.materialUrl.split(",");
+                fn.materialHtml(materialList[materialIndex]);
+            }
+            ,materialHtml:function(src){
+                var ext = src.substr(src.lastIndexOf(".")).toLowerCase();//获得文件后缀名
+                var materiaType;
+                if(ext==='.jpg'||ext==='.jpeg'||ext==='.png'||ext==='.gif'){
+                    materiaType= "1";
+                }else{
+                    materiaType = "2"
+                }
+                const t = [];
+                if (materiaType === '1') {
+                    t.push('<img src="../../' + src + '" style="height: 100%">');
+                } else {
+                    t.push('<video src="../../' + src + '" style="height: 100%" autoplay loop>您的浏览器不支持播放该视频</video>');
+                }
+                $("#index_span").html((materialIndex+1)+"/"+materialList.length);
+                $('#material_div').empty();
+                $("#material_div").append(t.join(' '));
+            }
+            ,back:function(){
+                if(materialList.length>=1){
+                    if(materialIndex==0){
+                        materialIndex = materialIndex = materialList.length-1;
+                    }else {
+                        materialIndex= materialIndex-1;
+                    }
+                    fn.materialHtml(materialList[materialIndex]);
+                }
+            }
+            ,next:function(){
+                if(materialList.length>=1){
+                    if(materialIndex==materialList.length-1){
+                        materialIndex = 0;
+                    }else {
+                        materialIndex= materialIndex+1;
+                    }
+                    fn.materialHtml(materialList[materialIndex]);
+                }
+            }
+            , areaCount: function (items) {
+                const t = [];
+                t.push('<table>');
+                $.each(items, function (i) {
+                    if (i % 5 === 0) {
+                        t.push('<tr>');
+                    }
+                    t.push('<td>' + fn.areaFormat(items[i].areaName) + '</td>')
+                    if ((i + 1) % 5 === 0) {
+                        t.push('</tr>')
+                    }
+                    if (i + 1 == items.length) {
+                        for (var j = 0; j < 5 - ((i + 1) % 5); j++) {
+                            t.push('<td></td>')
+                        }
+                        t.push('</tr>')
+                    }
+                });
+                t.push('</table>');
+                $('#city_div').empty();
+                $("#city_div").append(t.join(' '));
+            }
+            , poiList: function (items, poiCount) {
+                const t = [];
+                t.push('<table><tr><td class="icon_status"><img src="../../bulletin/images/zaixian.png"></td><td>正常点位</td><td>' + poiCount + '</td><td class="icon_status"><img src="../../bulletin/images/lixian.png"></td><td>异常点位</td><td>0</td></tr>');
+                t.push('<table><tr><td>状态</td><td>点位名称</td><td>省份</td><td>城市</td><td>区县</td></tr>');
+                $.each(items, function (i) {
+                    t.push('<tr><td class="icon_status"><img src="../../bulletin/images/zaixian.png"></td><td>' + fn.strFormat(items[i].poiName, 12) + '</td><td>' + fn.strFormat(items[i].province, 3) + '&nbsp</td><td>' + fn.strFormat(items[i].city, 3) + '&nbsp</td><td>' + fn.strFormat(items[i].county, 3) + '&nbsp</td></tr>');
+                });
+                t.push('</table>');
+                $('#poi_list').empty();
+                $("#poi_list").append(t.join(' '));
+            }
+            , photoList: function (items) {
+                $('#ID-carousel-demo-image').empty();
+                if (!items || items.length == 0) {
+                    return;
+                }
+                const t = [];
+                t.push('<div carousel-item>');
+                console.log(items);
+                $.each(items, function (i) {
+                    t.push('<div style="background:rgba(0, 0, 0, 0);"><img src="../../../' + items[i].filePath + '" style="height: 100%"></div>');
+                });
+                t.push('</div>');
+                $("#ID-carousel-demo-image").append(t.join(' '));
+                carousel.render({
+                    elem: '#ID-carousel-demo-image'
+                    , width: 'auto' //设置容器宽度
+                    , height: '3rem'
+                    , arrow: 'always' //始终显示箭头
+                    , interval: 1500
+                });
+            }
+            , areaFormat: function (area) {
+                area = area.replace(/[省,市,自治区,壮族,回族,维吾尔]/g, '');
+                if (area.length > 3) {
+                    return area.substring(0, 3) + ".";
+                } else {
+                    return area;
+                }
+            }
+            , strFormat: function (str, length) {
+                if (str.length > length) {
+                    return str.substring(0, length) + "...";
+                } else {
+                    return str;
+                }
+            }
+            , initMap: function (items) {
+                // 全国省份数据
+                $.each(items, function (i) {
+                    toolTipData[i] = {};
+                    toolTipData[i].name = fn.areaFormat(items[i].areaName);
+                    toolTipData[i].value = items[i].areaCount;
+                    seriesData[i] = {};
+                    seriesData[i].name = fn.areaFormat(items[i].areaName);
+                    seriesData[i].value = items[i].areaCount;
+                });
+                max = Math.max.apply(Math, seriesData.map(function (o) {
+                    return o.value
+                })),
+                    initEcharts("china", "中国");
+            }
+            , cityMap: function (param) {
+                const load = layer.load();
+                $('#province').val(param.name);
+                admin.req({
+                    url: '../../transaction/bulletin/map_data.json?orderId=' + $("#orderId").val() + '&province=' + param.name
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (result) {
+                        layer.close(load);
+                        if (result.success) {
+                            var items = result.data;
+                            $.each(items, function (i) {
+                                provinceData[i] = {};
+                                provinceData[i].name = items[i].areaName;
+                                provinceData[i].value = items[i].areaCount;
+                                seriesDataPro[i] = {};
+                                seriesDataPro[i].name = items[i].areaName;
+                                seriesDataPro[i].value = items[i].areaCount;
+                            });
+                            if (provinceData.length || true) {
+                                document.getElementById("back_div").style.display = "block";
+                                // 遍历取到provincesText 中的下标  去拿到对应的省js
+                                for (var i = 0; i < provincesText.length; i++) {
+                                    if (param.name === provincesText[i]) {
+                                        mapName = provincesText[i];
+                                        //显示对应省份的方法
+                                        showProvince(provinces[i], provincesText[i]);
+                                        break;
+                                    }
+                                }
+                            }
+                            fn.dataLoad(param.name);
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , dataLoad: function (province, page) {
+                page = 1;
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/bulletin/data.json?orderId=' + $("#orderId").val() + '&poiLimit=20&page=' + page + (province ? ('&province=' + province) : '')
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (result) {
+                        layer.close(load);
+                        if (result.success) {
+                            //核心数据
+                            fn.hotelCount(result.data.poiCount);
+                            //订单进度
+                            // fn.progress(Math.round(result.data.orderProgress.consumeDay*10000/result.data.orderProgress.orderDay)/100);
+                            //订单进度
+                            loadBar(Math.round(result.data.orderProgress.consumeDay * 10000 / result.data.orderProgress.orderDay) / 100);
+                            //物料展示
+                            fn.materialShow(result.data.materialInfo);
+                            //城市分布
+                            fn.areaCount(result.data.areaData);
+                            //点位列表
+                            fn.poiList(result.data.poiList, result.data.poiAreaCount);
+                            //酒店照片
+                            fn.photoList(result.data.photoList);
+                            laypage.render({
+                                elem: 'demo-laypage-theme-1',
+                                count: result.data.poiAreaCount,
+                                theme: '#1E9FFF',
+                                limit: 20,
+                                groups: 1,
+                                jump: function (obj, first) {
+                                    if (!first) {
+                                        fn.dataLoadPage(province, obj.curr);
+                                    }
+                                }
+                            });
+                            //省份点位加载
+                            if (!province) {
+                                fn.initMap(result.data.areaData);
+                            }
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            },
+            dataLoadPage(province, page) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/bulletin/data.json?orderId=' + $("#orderId").val() + '&poiLimit=20&page=' + page + (province ? ('&province=' + province) : '')
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (result) {
+                        layer.close(load);
+                        if (result.success) {
+                            //点位列表
+                            fn.poiList(result.data.poiList, result.data.poiAreaCount);
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , load: function () {
+                fn.setTitle();
+                fn.timeShow();
+                fn.dataLoad();
+            }
+        }
+        fn.load();
+        // 点击返回按钮
+        oBack.onclick = function () {
+            document.getElementById("back_div").style.display = "none";
+            mapName = '';
+            $('#province').val('');
+            fn.dataLoad();
+        };
+
+        function getGeoCoordMap(name) {
+            name = name ? name : 'china';
+            /*获取地图数据*/
+            var geoCoordMap = {};
+            myChart.showLoading(); // loading start
+            var mapFeatures = echarts.getMap(name).geoJson.features;
+            myChart.hideLoading(); // loading end
+            mapFeatures.forEach(function (v) {
+                var name = v.properties.name; // 地区名称
+                geoCoordMap[name] = v.properties.cp; // 地区经纬度
+            });
+            return geoCoordMap;
+        }
+
+        function convertData(data) { // 转换数据
+            var geoCoordMap = getGeoCoordMap(mapName);
+            console.log(geoCoordMap);
+            var res = [];
+            for (var i = 0; i < data.length; i++) {
+                var geoCoord = geoCoordMap[data[i].name]; // 数据的名字对应的经纬度
+                if (geoCoord) { // 如果数据data对应上，
+                    res.push({
+                        name: data[i].name,
+                        value: geoCoord.concat(data[i].value),
+                    });
+                }
+            }
+            return res;
+        };
+
+        function initEcharts(pName, Chinese_) {
+            var tmpSeriesData = pName === "china" ? seriesData : seriesDataPro;
+            var tmp = pName === "china" ? toolTipData : provinceData;
+            var option = {
+                backgroundColor: ''
+                , title: {
+                    text: Chinese_ || pName,
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function (params) { // 鼠标滑过显示的数据
+                        if (pName === "china") {
+                            var toolTiphtml = ''
+                            for (var i = 0; i < tmp.length; i++) {
+                                if (params.name == tmp[i].name) {
+                                    toolTiphtml += tmp[i].name + '<br>点位数：' + tmp[i].value;
+                                }
+                            }
+                            return toolTiphtml;
+                        } else {
+                            var toolTiphtml = ''
+                            for (var i = 0; i < tmp.length; i++) {
+                                if (params.name == tmp[i].name) {
+                                    toolTiphtml += tmp[i].name + '<br>点位数：' + tmp[i].value;
+                                }
+                            }
+                            return toolTiphtml;
+                        }
+                    }
+                },
+                visualMap: { //视觉映射组件
+                    show: true,
+                    min: min,
+                    max: max, // 侧边滑动的最大值，从数据中获取
+                    left: '90%',
+                    top: '50%',
+                    text: ['高', '低'],
+                    inverse: false, //是否反转 visualMap 组件
+                    calculable: false, //是否显示拖拽用的手柄（手柄能拖拽调整选中范围）
+                    seriesIndex: 1, //指定取哪个系列的数据，即哪个系列的 series.data,默认取所有系列
+                    orient: "vertical",
+                    textStyle: {
+                        color: '#FFF'
+                    },
+                    inRange: {
+                        color: ['#134F75', '#0EC3F4']
+                    }
+                },
+                geo: {
+                    show: true,
+                    map: pName,
+                    roam: false,
+                    label: {
+                        normal: {
+                            show: false
+                        },
+                        emphasis: {
+                            show: false,
+                        }
+                    },
+                    itemStyle: {
+                        normal: {
+                            areaColor: '#134F75', // 没有值得时候颜色
+                            borderColor: '#097bba',
+                        },
+                        emphasis: {
+                            areaColor: '#fbd456', // 鼠标滑过选中的颜色
+                        }
+                    }
+                },
+                series: [{
+                    name: '散点',
+                    type: 'scatter',
+                    coordinateSystem: 'geo',
+                    data: tmpSeriesData,
+                    symbolSize: '1',
+                    label: {
+                        normal: {
+                            show: true,
+                            formatter: '{b}',
+                            position: 'right'
+                        },
+                        emphasis: {
+                            show: true
+                        }
+                    },
+                    itemStyle: {
+                        normal: {
+                            color: 'FFF' // 字体颜色
+                        }
+                    }
+                },
+                    {
+                        name: Chinese_ || pName,
+                        type: 'map',
+                        mapType: pName,
+                        roam: false, //是否开启鼠标缩放和平移漫游
+                        data: tmpSeriesData,
+                        // top: "3%",//组件距离容器的距离
+                        // geoIndex: 0,
+                        // aspectScale: 0.75,       //长宽比
+                        // showLegendSymbol: false, // 存在legend时显示
+                        selectedMode: 'single',
+                        label: {
+                            normal: {
+                                show: true, //显示省份标签
+                                textStyle: {
+                                    color: "#FFF"
+                                } //省份标签字体颜色
+                            },
+                            emphasis: { //对应的鼠标悬浮效果
+                                show: true,
+                                textStyle: {
+                                    color: "#323232"
+                                }
+                            }
+                        },
+                        itemStyle: {
+                            normal: {
+                                borderWidth: .5, //区域边框宽度
+                                borderColor: '#FFF', //区域边框颜色
+                                areaColor: 'rgba(128, 128, 128, 0)'
+                            },
+                            emphasis: {
+                                borderWidth: .5,
+                                borderColor: '#4b0082',
+                                areaColor: "#ece39e",
+                            }
+                        }
+                    },
+                    {
+                        name: '点',
+                        type: 'scatter',
+                        coordinateSystem: 'geo',
+                        symbol: 'pin', //气泡
+                        symbolSize: function (val) {
+                            var a = (maxSize4Pin - minSize4Pin) / (max - min);
+                            var b = minSize4Pin - a * min;
+                            b = maxSize4Pin - a * max;
+                            return a * val[2] + b;
+                        },
+                        label: {
+                            normal: {
+                                show: true,
+                                formatter: function (params) {
+                                    return params.data.value[2];
+                                },
+                                textStyle: {
+                                    color: '#fff',
+                                    fontSize: 10
+                                }
+                            }
+                        },
+                        itemStyle: {
+                            normal: {
+                                color: '#d534f3' //标志颜色'#F62157'
+                            }
+                        },
+                        zlevel: 6,
+                        data: convertData(tmpSeriesData),
+                    }
+                ]
+            };
+            // 针对海南放大
+            if (pName == '海南') {
+                /*              option.series[1].center = [109.844902, 19.0392];
+                              option.series[1].layoutCenter = ['50%', '50%'];
+                              option.series[1].layoutSize = "300%";*/
+            } else { //非显示海南时，将设置的参数恢复默认值
+                option.series[1].center = undefined;
+                option.series[1].layoutCenter = undefined;
+                option.series[1].layoutSize = undefined;
+            }
+            myChart.setOption(option);
+            /* 响应式 */
+            $(window).resize(function () {
+                myChart.resize();
+            });
+            myChart.off("click");
+            if (pName === "china") { // 全国时，添加click 进入省级
+                myChart.on('click', function (param) {
+                    fn.cityMap(param);
+                });
+            } else { // 省份，添加双击 回退到全国
+                myChart.on("dblclick", function () {
+                    document.getElementById("back_div").style.display = "none";
+                    mapName = '';
+                    fn.dataLoad();
+                });
+            }
+        }
+
+        // 展示对应的省
+        function showProvince(pName, Chinese_) {
+            //这写省份的js都是通过在线构建工具生成的，保存在本地，需要时加载使用即可，最好不要一开始全部直接引入。
+            loadBdScript('$' + pName + 'JS', './js/map/province/' + pName + '.js', function () {
+                initEcharts(Chinese_);
+            });
+        }
+
+        // 加载对应的JS
+        function loadBdScript(scriptId, url, callback) {
+            var script = document.createElement("script");
+            script.type = "text/javascript";
+            if (script.readyState) { //IE
+                script.onreadystatechange = function () {
+                    if (script.readyState === "loaded" || script.readyState === "complete") {
+                        script.onreadystatechange = null;
+                        callback();
+                    }
+                };
+            } else { // Others
+                script.onload = function () {
+                    callback();
+                };
+            }
+            script.src = url;
+            script.id = scriptId;
+            document.getElementsByTagName("head")[0].appendChild(script);
+        };
+
+        function loadBar(value) {
+            var dom = document.getElementById("pro");
+            var myChart = echarts.init(dom);
+            var value1 = 100 - value;
+            option = {
+                color: [
+                    '#27cb1b',
+                    '#ee6666'
+                ],
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    top: '0%',
+                    left: 'center',
+                    textStyle: {
+                        color: 'rgba(255,255,255)',
+                        fontSize: '12',
+                    }
+                },
+                series: [
+                    {
+                        name: '订单进度',
+                        type: 'pie',
+                        radius: ['30%', '50%'],
+                        avoidLabelOverlap: false,
+                        label: {
+                            //展示文本设置
+                            normal: {
+                                show: true,
+                                textStyle: {
+                                    //文本样式
+                                    fontSize: '16',
+                                    fontWeight: '600',
+                                    color: 'rgba(255,255,255)'
+                                },
+                                formatter: '{b} : {c}%' //视觉引导线内容格式器,{a}（系列名称），{b}（数据项名称），{c}（数值）, {d}（百分比）
+                            },
+                            emphasis: {
+                                //文本样式
+                                show: true, //展示
+                                textStyle: {
+                                    //文本样式
+                                    fontSize: '16',
+                                    fontWeight: '600'
+                                }
+                            }
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: 20,
+                                fontWeight: 'bold',
+                                color: 'rgba(255,255,255)'
+                            }
+                        },
+                        labelLine: {
+                            show: true
+                        },
+                        data: [
+                            {value: value, name: '已播进度'},
+                            {value: value1, name: '待播进度'},
+                            {
+                                label: {
+                                    show: true
+                                }
+                            }
+                        ]
+                    }
+                ]
+            };
+            myChart.setOption({
+                series: []
+            }, true);
+            myChart.setOption(option);
+            window.addEventListener("resize", function () {
+                myChart.resize();   //myChart指自己定义的echartsDom对象
+            });
+        }
+        $('#down').on('click',function(){
+            const load = layer.load();
+            admin.req({
+                url: '../../transaction/bulletin/down.json'
+                , type: 'post'
+                ,data:{
+                    orderId:$("#orderId").val(),
+                    province:$('#province').val()
+                }
+                , success: function (data) {
+                    if (data.success) {
+                        window.location.href = encodeURI("../../report/download.json?fileName=" + data.message);
+                    } else {
+                        layer.msg(data.message);
+                    }
+                    layer.close(load);
+                }
+            });
+        });
+
+        $('#back_btn').on('click',function(){
+            fn.back();
+        });
+        $('#next_btn').on('click',function(){
+            fn.next();
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">广告类型/广告位</div>
+        <div class="layui-card-body">
+            <table class="layui-hide" id="adsType-table" lay-filter="adsType-table"></table>
+            <script type="text/html" id="adsType-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="add-toolbar">
+                        <i class="layui-icon">&#xe654;</i>添加
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="fold-toolbar">
+                        <i class="layui-icon">&#xe66b;</i>折叠
+                    </button>
+                    <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="expand-toolbar">
+                        <i class="layui-icon">&#xe668;</i>展开
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="adsType-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit-tool">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del-tool">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="attr-tpl">
+                {{# if(d.attribute === 1){ }}
+                <span class="layui-badge layui-bg-green">{{'广告类型'}}</span>
+                {{# }else{ }}
+                <span class="layui-badge-rim">{{ '广告位' }}</span>
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="adsType-form" lay-filter="adsType-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>属性</label>
+        <div class="layui-input-block">
+            <input  lay-filter="attribute"  name = "attribute" type="radio"  id = 'radio1' value="1" title="广告类型">
+            <input  lay-filter="attribute"  name = "attribute" type="radio"  id = 'radio2' value="2" title="广告位" checked="">
+        </div>
+    </div>
+    <div class="layui-form-item" id = "show1">
+        <label class="layui-form-label"><span style="color: red">*</span>广告类型</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <select id="parentId" name="parentId" lay-verify="">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>名称</label>
+        <div class="layui-input-block">
+            <input type="text" id="title" name="title" lay-verify="required" placeholder="请输入广告类型/广告位名称" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div id = "show2">
+        <div class="layui-form-item">
+            <label class="layui-form-label"><span style="color: red">*</span>媒体方</label>
+            <div class="layui-input-block">
+                <select id="mediaId" name="mediaId" lay-verify="">
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><span style="color: red">*</span>日展现数</label>
+            <div class="layui-input-block">
+                <input type="number" name="showNumber" placeholder="请输入广告位日展现次数" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><span style="color: red">*</span>展现时长</label>
+            <div class="layui-input-block">
+                <input type="number" name="showTime" placeholder="请输入单次广告展现时长(秒)" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">描述</label>
+        <div class="layui-input-block">
+            <input type="text" id="describes" name="describes" lay-verify="" placeholder="请输入广告类型/广告位描述" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="adsType-submit" id="adsType-submit" value="确认">
+    </div>
+</form>
+
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<!--<script th:src="@{/views/resource/js/adsType_info.js}"></script>-->
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'treeTable'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const treeTable = layui.treeTable;
+        const fn = {
+            dump: function (item) {
+                $("#id").val('0');
+                $("#parentId").val('');
+                $("#mediaId").val('');
+                if (item) {
+                    form.val('adsType-form', item);//表单赋值
+                } else {
+                    $('#adsType-form')[0].reset();//清空表单
+                }
+                $('#iconClsClear').attr('class', $('#iconCls').val());
+            }
+            ,show:function (item){
+                //编辑广告位时，显示，添加和编辑类型时隐藏
+                if(item){
+                    $('#radio1').prop('disabled', 'disabled');
+                    $('#radio2').prop('disabled', 'disabled');
+                    if (item.attribute==2){
+                        $("#show1").show();
+                        $("#show2").show();
+                    }else{
+                        $("#show1").hide();
+                        $("#show2").hide();
+                    }
+                }else{
+                    $('#radio1').removeAttr('disabled');
+                    $('#radio2').removeAttr('disabled');
+                    $("#show1").show();
+                    $("#show2").show();
+                }
+                form.render();
+            }
+            //打开编辑窗口
+            , edit: function (item) {
+                fn.dump(item);
+                fn.show(item);
+                admin.popup({
+                    type: 1
+                    , title: (item) ? '编辑' : '添加'
+                    , area: '100'
+                    , content: $('#adsType-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        form.on('submit(adsType-submit)', function (data) {
+                            fn.save(data.field, function () {
+                                layer.close(index);
+                                fn.root();
+                            });
+                        });
+                        $('#adsType-submit').trigger('click');
+                    }
+                });
+            }
+            //删除
+            , del: function (item) {
+                layer.confirm('是否删除【' + item.title + '】？', {
+                    title: '删除'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../resource/adsType/delete.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {id: item.id}
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            treeTableRender.reload();
+                            fn.root();
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../resource/adsType/' + ((data.id === '0') ? 'save.json' : 'edit.json')
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: (data.id === '0') ? 'post' : 'put'
+                    , data: JSON.stringify(data)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        treeTableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            //加载顶级菜单
+            , root: function () {
+                admin.req({
+                    url: '../../resource/adsType/root.json'
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (data) {
+                        if (data.success) {
+                            $('#parentId').empty().append(new Option('请选择', ''));
+                            layui.each(data.data, function (index, item) {
+                                $('#parentId').append(new Option(item.title, item.id));
+                            });
+                            form.render("select");
+                        }
+                    }
+                });
+            }
+            , media: function () {
+                admin.req({
+                    url: '../../resource/media/node.json'
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (data) {
+                        if (data.success) {
+                            $('#mediaId').empty().append(new Option('请选择', ''));
+                            layui.each(data.data, function (index, item) {
+                                $('#mediaId').append(new Option(item.mediaName, item.mediaId));
+                            });
+                            form.render("select");
+                        }
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            , load: function () {
+                fn.root();
+                fn.media();
+            }
+        };
+        //生成树形表格
+        const treeTableRender = treeTable.render({
+            id: 'adsType-table'
+            , elem: '#adsType-table'
+            , toolbar: '#adsType-toolbar'
+            , url: '../../resource/adsType/list.json'
+            , tree: {
+                iconIndex: 1
+                , idName: 'id'
+                , childName: 'children'
+                , getIcon: function (d) {
+                    return '<i class="' + d.iconCls + '"></i>';
+                }
+            }
+            , parseData: function (data) {
+                return {
+                    "code": data.code
+                    , "msg": data.message
+                    , "count": data.total
+                    , "data": data.data
+                };
+            }
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                     {type: 'radio', title: ''}
+                    , {field: 'title', title: '名称', width: 250}
+                    , {field: 'mediaName', title: '媒体方', width: 50}
+                    , {field: 'id', title: 'ID', width: 100,hide: true}
+                    , {field: 'describes', title: '描述'}
+                    , {field: 'showNumber', title: '日展现数',align: 'right', width: 100}
+                    , {field: 'showTime', title: '展现时长',align: 'right', width: 100}
+                    , {field: 'attrId', title: '属性', align: 'center', width: 100, templet: '#attr-tpl'}
+                    , {field: 'createUser', title: '创建用户', width: 100, hide: true}
+                    , {field: 'updateUser', title: '修改用户', width: 100, hide: true}
+                    , {field: 'createTime', title: '创建时间', width: 120, hide: true}
+                    , {field: 'updateTime', title: '修改时间', width: 120, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#adsType-tool', width: 140}
+                ]
+            ]
+            , done: function () {
+                //treeTableRender.expandAll();
+            }
+        });
+        //绑定工具栏事件
+        treeTable.on('toolbar(adsType-table)', function (obj) {
+            const items = treeTableRender.checkStatus();
+            if (obj.event === 'add-toolbar') {
+                if (items.length > 0 && items[0].parentId > 0) {
+                    $('#parentId').val(items[0].parentId);
+                }
+                fn.edit();
+            } else if (obj.event === 'edit-toolbar' || obj.event === 'del-toolbar') {
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                } else {
+                    if (obj.event === 'edit-toolbar') {
+                        fn.edit(items[0]);
+                    } else if (obj.event === 'del-toolbar') {
+                        fn.del(items[0]);
+                    }
+                }
+            } else if (obj.event === 'refresh-toolbar') {
+                treeTableRender.reload();
+            } else if (obj.event === 'expand-toolbar') {
+                treeTableRender.expandAll();
+            } else if (obj.event === 'fold-toolbar') {
+                treeTableRender.foldAll();
+            }
+        });
+        //绑定表格数据行操作事件
+        treeTable.on('tool(adsType-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'edit-tool') {
+                fn.edit(item);
+            } else if (obj.event === 'del-tool') {
+                fn.del(item);
+            }
+        });
+        //监听单元格编辑
+        treeTable.on('edit(adsType-table)', function (obj) {
+            obj.data[obj.field] = obj.value
+            fn.save(obj.data);
+        });
+        //打开选择菜单图标窗口
+        $('#iconCls').on('click', function () {
+            fn.icon();
+        });
+        $('#iconClsClear').on('click', function () {
+            $('#iconCls').val('');
+            $('#iconClsClear').attr('class', '');
+        });
+
+        form.on('radio(attribute)', function(data){
+            const value = data.value;
+            if (value==1){
+                $("#show1").hide();
+                $("#show2").hide();
+                $("#parentId").removeAttr("required");
+                $("#mediaId").removeAttr("required");
+            }else{
+                $("#show1").show();
+                $("#show2").show();
+                $("#parentId")[0].setAttribute("required","true");
+                $("#mediaId")[0].setAttribute("required","true");
+            }
+            form.render();
+        });
+        fn.load();
+    });
+</script>
+</body>
+</html>

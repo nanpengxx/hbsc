@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="stylesheet" th:href="@{/city-picker/css/city-picker.css}" media="all">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            点位管理
+<!--
+            <a id="fieldQuery" href="javascript:;" class="layui-a-tips" style="display: none;">更多查询条件</a>
+-->
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">省市区</label>
+                    <div class="layui-input-inline" style="width:390px">
+                        <input type="text" autocomplete="on" class="layui-input" id="city-picker" name="city-picker" readonly="readonly" data-toggle="city-picker" placeholder="请选择">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form-label">点位名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="poiName" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form layui-form-label">场景&屏幕</label>
+                    <div class="layui-input-inline">
+                        <select id="industryId_query" lay-filter="industryId_query"></select>
+                    </div>
+                    <div class="layui-input-inline">
+                        <select id="sceneId_query" lay-filter="sceneId_query"></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form layui-form-label">媒体方</label>
+                    <div class="layui-input-inline">
+                        <select id="mediaId_query" lay-filter="mediaId_query"></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form layui-form-label">标签&属性</label>
+                    <div class="layui-input-inline">
+                        <select id="label_parent_query" lay-filter="label_parent_query"></select>
+                    </div>
+                    <div class="layui-input-inline">
+                        <select id="label_name_query" lay-filter="label_name_query"></select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">点位状态</label>
+                    <div class="layui-input-inline">
+                        <select id = "poi_status_query" name="poiStatus" lay-filter="poi_status_query">
+                            <option value=""></option>
+                            <option value="启用">启用</option>
+                            <option value="停用">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                    <button id="query-report" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe67d;</i>导出
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="user-table" lay-filter="user-table"></table>
+            <script type="text/html" id="user-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="down-toolbar">
+                        <i class="layui-icon">&#xe601;</i>模板
+                    </button>-->
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="import-toolbar">
+                        <i class="layui-icon">&#xe62f;</i>导入
+                    </button>-->
+                    <button class="layui-btn layui-bg-black layui-btn-sm" lay-event="update-toolbar">
+                        <i class="layui-icon">&#xe642;</i>更新
+                    </button>-->
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+<!--                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>-->
+<!--                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="reset-toolbar">
+                        <i class="layui-icon">&#xe669;</i>重置
+                    </button>-->
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="plDel-toolbar">
+                        <i class="layui-icon">&#xe640;</i>批量
+                    </button>
+                    <button class="layui-btn layui-btn-sm" lay-event="reset-toolbar">
+                        <i class="layui-icon">&#xe669;</i>重置
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<form httpMethod="post" enctype="multipart/form-data" class="layui-form layui-from-pane" id="import_from" lay-filter="import_from" action="" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>媒体方</label>
+        <div class="layui-input-block">
+            <select id = "mediaId" lay-filter="mediaId" name="mediaId" lay-verify="required">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>场景</label>
+        <div class="layui-input-block">
+            <select id = "industry" lay-filter="industry" name="industryId" lay-verify="required">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>屏幕</label>
+        <div class="layui-input-block">
+            <select id = "sceneId_import" name="sceneId" lay-filter="sceneId" lay-verify="required">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>文件</label>
+        <div class="layui-input-block">
+            <input type="file" id = "file" name="file" accept=".xlsx" class="layui-input layui-hide">
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-fluid layui-icon layui-icon-upload" onclick="document.getElementById('file').click();">上传文件</button>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="import-submit" id="import-submit" value="确认">
+    </div>
+</form>
+
+<form httpMethod="post" enctype="multipart/form-data" class="layui-form layui-from-pane" id="poi_from" lay-filter="poi_from" action="" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>媒体方</label>
+        <div class="layui-input-block">
+            <select id = "mediaId2" lay-filter="mediaId" name="mediaId" lay-verify="required">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form layui-form-label"><span style="color: red">*</span>场景&屏幕</label>
+        <div class="layui-input-inline" style="width: 225px">
+            <select id = "industry2" lay-filter="industry2" name="industryId" lay-verify="required">
+            </select>
+        </div>
+        <div class="layui-input-inline" style="width: 225px">
+            <select id = "sceneId_import2" name="sceneId" lay-filter="sceneId_import2" lay-verify="required">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>点位名称</label>
+        <div class="layui-input-inline" style="width: 230px">
+            <input type="text" class="layui-input" name="poiId" style="display: none">
+            <input type="text" class="layui-input" name="poiName" lay-verify="required" placeholder="请输入点位名称">
+        </div>
+        <label class="layui-form-label"><span style="color: red">*</span>屏幕数量</label>
+        <div class="layui-input-inline" style="width: 110px">
+            <input type="number" class="layui-input" name="screenNum" lay-verify="required" placeholder="请输入屏幕数量">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>点位地址</label>
+        <div class="layui-input-block">
+            <input type="text" class="layui-input" name="poiAddress" lay-verify="required">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>省市区</label>
+        <div class="layui-input-inline" style="width: 147px">
+            <input type="text" class="layui-input" name="province" lay-verify="required" placeholder="请输入省份名称">
+        </div>
+        <div class="layui-input-inline" style="width: 147px">
+            <input type="text" class="layui-input" name="city" lay-verify="required" placeholder="请输入城市名称">
+        </div>
+        <div class="layui-input-inline" style="width: 147px">
+            <input type="text" class="layui-input" name="county" lay-verify="required" placeholder="请输入区县名称">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">经度</label>
+        <div class="layui-input-inline" style="width: 170px">
+            <input type="text" class="layui-input" name="poiX" placeholder="请输入经度">
+        </div>
+        <label class="layui-form-label">纬度</label>
+        <div class="layui-input-inline" style="width: 170px">
+            <input type="text" class="layui-input" name="poiY"  placeholder="请输入纬度">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">点位描述</label>
+        <div class="layui-input-inline" style="width: 170px">
+            <input type="text" class="layui-input" name="remarks" placeholder="请输入点位描述">
+        </div>
+        <label class="layui-form-label">点位状态</label>
+        <div class="layui-input-inline" style="width: 170px">
+            <select name="poiStatus" lay-filter="poi_status_query">
+                <option value=""></option>
+                <option value="启用">启用</option>
+                <option value="停用">停用</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">预览照片</label>
+        <div class="layui-input-inline">
+            <div style = "text-align: center;width:250px;height:120px;overflow:hidden;border:1px solid #C9C9C9">
+                <img id="img" src="" height="100%"/>
+            </div>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"></label>
+        <div class="layui-input-inline" style="width: 250px">
+            <input type="file" id = "file2" name="file" accept=".jpg,.png;" class="layui-input layui-hide">
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-fluid layui-icon layui-icon-upload" onclick="document.getElementById('file2').click();">上传照片</button>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="poi-submit" id="poi-submit" value="确认">
+    </div>
+</form>
+
+<form class="layui-form layui-from-pane" id="del_from" lay-filter="del_from" action="" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>媒体方</label>
+        <div class="layui-input-block">
+            <select id = "mediaId3" lay-filter="mediaId" name="mediaId" lay-verify="required">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">场景</label>
+        <div class="layui-input-block">
+            <select id = "industry3" lay-filter="industry3" name="industryId">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">屏幕</label>
+        <div class="layui-input-block">
+            <select id = "sceneId_import3" name="sceneId" lay-filter="sceneId_import3">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="del-submit" id="del-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<!--<script th:src="@{/layui-admin/modules/xm-select.js}"></script>-->
+<script th:src="@{/city-picker/js/city-picker.data.js}"></script>
+<script th:src="@{/city-picker/js/city-picker.js}"></script>
+<script th:src="@{/views/resource/js/poi_info.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script type="text/html" id="url-tpl">
+    {{# if(d.filePath != null){ }}
+    <img lay-event="show-img" height="100%" src="{{'../../'+d.filePath}}">
+    {{# }else{ }}
+    <p></p>
+    {{# } }}
+</script>
+</body>
+</html>
+
+

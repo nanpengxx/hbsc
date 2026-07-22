@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="stylesheet" th:href="@{/city-picker/css/city-picker.css}" media="all">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+
+<div class="layui-fluid">
+    <div class="layui-row layui-col-space15"></div>
+    <div id = "card-root" class="layui-row layui-col-space15">
+        <div class="layui-col-sm6 layui-col-md3">
+            <div class="layui-card">
+                <div class="layui-card-header">
+                    屏幕合计<p align="right"><i id='hover_tool' class="layui-icon" lay-tips="更多统计">&#xe65f;</i></p>
+                </div>
+                <div class="layui-card-body layuiadmin-card-list">
+                    <p class="layuiadmin-big-font" id="allId"></p>
+                    <!--<p>屏幕合计<span class="layuiadmin-span-color" id="allScreen"></span>-->
+                    </p>
+                </div>
+            </div>
+        </div>
+        <!--开始-->
+        <!--接受-->
+    </div>
+    <div class="layui-col-sm15">
+        <div class="layui-row layui-col-space15">
+            <div class="layui-col-sm12">
+                <div class="layui-card">
+                    <div class="layui-card-header">全国点位分布</div>
+                    <div class="layui-card-body">
+                        <div class="layui-row layui-col-space15">
+                            <div class="layui-col-sm5" style = "height:400px;overflow-y: auto">
+                                <table class="layui-table layuiadmin-page-table" lay-skin="line" id="area_table" >
+                                    <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>地区</th>
+                                        <th>屏幕数</th>
+                                    </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                            <div class="layui-col-sm7" style = "height:400px;overflow-y: auto">
+                                <div class="layui-carousel layadmin-carousel layadmin-dataview" data-anim="fade" lay-filter="LAY-index-pagethree">
+                                    <div carousel-item id="LAY-index-pagethree">
+                                        <div><i class="layui-icon layui-icon-loading1 layadmin-loading"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index' //主入口模块
+    }).use(['index', "carousel", "echarts",'sample'],function(){
+        const admin = layui.admin;
+        const $=layui.$;
+
+        var hover_flag = true;
+        $('#hover_tool').on('click', function () {
+            var hiddenCard = document.getElementsByClassName("hidden_card");
+            if(hover_flag){
+                for(var i=0;i<hiddenCard.length;i++){
+                    hiddenCard[i].style.display = "";
+                }
+                hover_flag = false;
+            }else{
+                for(var i=0;i<hiddenCard.length;i++){
+                    hiddenCard[i].style.display = "none";
+                }
+                hover_flag = true;
+            }
+        });
+        //总点位信息加载
+        admin.req({
+            url: '../../resource/poi/countAll.json'
+            , dataType: 'json'
+            , type: 'get'
+            , async:true
+            , success: function (data) {
+                $('#allId').html(toThousands(data.data.screenNum));
+                //$('#allScreen').html(toThousands(data.data.screenNum));
+            }
+        });
+        function toThousands(num) {
+            return (num || 0).toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,');
+        }
+        //分行业屏幕
+        admin.req({
+            url: '../../resource/poi/countAllByIndustry.json'
+            , dataType: 'json'
+            , type: 'get'
+            ,async:true
+            , success: function (data) {
+                if(data.code===0){
+                    for(var i=0;i<data.data.length;i++){
+                        var obj = data.data[i];
+                        var html = "";
+                        if(i<3){
+                            html = '<div class="layui-col-sm6 layui-col-md3"><div class="layui-card"><div class="layui-card-header">'+obj.industryName+'</div><div class="layui-card-body layuiadmin-card-list"><p class="layuiadmin-big-font">'+toThousands(obj.screenNum)+'</p></div></div></div>'
+                        }else{
+                            html = '<div style="display:none;" class="layui-col-sm6 layui-col-md3 hidden_card"><div class="layui-card"><div class="layui-card-header">'+obj.industryName+'</div><div class="layui-card-body layuiadmin-card-list"><p class="layuiadmin-big-font">'+toThousands(obj.screenNum)+'</p></div></div></div>'
+                        }
+                        $('#card-root').append(html);
+                    }
+                }
+            }
+        });
+
+        //分行业屏幕
+        admin.req({
+            url: '../../resource/poi/countAllByProvince.json'
+            , dataType: 'json'
+            , type: 'get'
+            , async:true
+            , success: function (data) {
+                if(data.code===0){
+                    var table=$('#area_table');
+                    const dataMap=[];
+                    for(var i=0;i<data.data.length;i++){
+                        var tr='<tr>';
+                        tr+='<td>'+(i+1)+'</td><td>'+data.data[i].province+'</td><td align="right">'+toThousands(data.data[i].screenNum)+'</td>'
+                        tr+='</tr>';
+                        table.append(tr);
+                        dataMap.push({"name":data.data[i].shortProvince,"value":data.data[i].screenNum});
+                    }
+                    mapInit(dataMap);
+                }
+            }
+        });
+
+        function mapInit(dataMap){
+            var e = layui.$, a = (layui.carousel, layui.echarts), l = [],
+                t = [{
+                    title: {text: "全国点位分布", subtext: "点位数量"},
+                    tooltip: {trigger: "item"},
+                    dataRange: {orient: "horizontal", min: 0, max: 12106, text: ["高", "低"], splitNumber: 0},
+                    series: [{
+                        name: "全国分布",
+                        type: "map",
+                        mapType: "china",
+                        selectedMode: "multiple",
+                        itemStyle: {normal: {label: {show: !0}}, emphasis: {label: {show: !0}}},
+                        data: dataMap
+                    }]
+                }], i = e("#LAY-index-pagethree").children("div"), n = function (e) {
+                    l[e] = a.init(i[e], layui.echartsTheme), l[e].setOption(t[e]), window.onresize = l[e].resize
+                };
+            i[0] && n(0)
+        }
+    });
+</script>
+</body>
+</html>

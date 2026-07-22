@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>创视云</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/v2.0_home/css/index.css}">
+    <link rel="stylesheet" th:href="@{/v2.0_home/css/swiper-3.4.2.min.css}">
+    <link rel="stylesheet" th:href="@{/v2.0_home/css/public.css}">
+</head>
+
+<body>
+<header id="header">
+    <div class="header">
+        <a href="index.html" class="logo"><img  id="banner" th:src="@{/v2.0_home/images/logo.png}"  alt=""></a>
+        <ul class="nav" id="header_nav">
+        </ul>
+        <div class="head_right">
+            <p><img th:src="@{/v2.0_home/images/tel_icon.png}" alt="">官方电话</p>
+            <img th:src="@{/v2.0_home/images/tel.png}" alt="">
+            <a href="/views/home/login.html" class="login">立即登录</a>
+        </div>
+    </div>
+    <div class="phone-nav-wrap">
+        <div class="logo2">
+            <a href="index.html"><img th:src="@{/v2.0_home/images/logo.png}" alt=""></a>
+        </div>
+        <div class="phone-button">
+            <div class="phone-bar"></div>
+            <div class="phone-bar"></div>
+            <div class="phone-bar"></div>
+        </div>
+    </div>
+    <div class="pohone-nav">
+        <ul class="pohone-nav-box" id="phone_nav">
+        </ul>
+    </div>
+    <div class="pohone-mask"></div>
+</header>
+<div class="banner">
+    <img id="banner_img"  alt="">
+</div>
+<div class="advertisingBox">
+    <div class="title">
+        <p>全时全景覆盖</p><span>我们拥有丰富的海量流量产品，覆盖用户各个使用场景，7×24 小时无缝触达您的目标客户</span>
+    </div>
+    <ul class="index_nav" id="index_nav">
+    </ul>
+</div>
+<div class="marketingBox" >
+    <div>
+        <div class="title">
+            <p>锚定营销目标</p><span>定制化投放方案，高效达成你的各种营销目标</span>
+        </div>
+        <div class="marketing" id="marketing">
+        </div>
+        <div class="marketing phone_marketing" id="phone_marketing">
+        </div>
+    </div>
+</div>
+<div class="title">
+    <p>真实的推广效果</p>
+    <span>借鉴成功经验，成为成功案例中的一员</span>
+</div>
+<div class="effect" id="effect">
+    <p></p>
+    <div class="swiper-container swiper-no-swiping" >
+        <div class="swiper-wrapper" id="effect1">
+        </div>
+    </div>
+    <div class="swiper-container swiper-no-swiping">
+        <div class="swiper-wrapper" id="effect2">
+        </div>
+    </div>
+    <p></p>
+</div>
+<footer id="footer">
+</footer>
+<script th:src="@{/v2.0_home/js/swiper-3.4.2.min.js}"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/object-fit-images/3.2.4/ofi.js"></script>
+<script th:src="@{/v2.0_home/js/jquery-3.5.1.min.js}"></script>
+<script th:src="@{/v2.0_home/js/public.js}"></script>
+<script th:src="@{/v2.0_home/sc_js/common_banner.js}"></script>
+<script th:src="@{/v2.0_home/sc_js/index.js}"></script>
+<script>
+    $(function () {
+        objectFitImages();
+        load_banner(0);
+        load_footer_navigation(0);
+        load_footer();
+    })
+    loadTitle();
+</script>
+</body>
+</html>
+
+

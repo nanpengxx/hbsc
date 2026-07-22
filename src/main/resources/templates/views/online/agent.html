@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="keywords" content="三川创视在线">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>三川创视在线</title>
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/online/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/online/assets/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/online/assets/css/line-icons.css}">
+    <link rel="stylesheet" th:href="@{/online/assets/css/owl.carousel.min.css}">
+    <link rel="stylesheet" th:href="@{/online/assets/css/owl.theme.default.css}">
+    <link rel="stylesheet" th:href="@{/online/assets/css/slicknav.min.css}">
+    <link rel="stylesheet" th:href="@{/online/assets/css/animate.css}">
+    <link rel="stylesheet" th:href="@{/online/assets/css/main.css}">
+    <link rel="stylesheet" th:href="@{/online/assets/css/responsive.css}">
+    <style>
+        .my_img {
+            width: 64px;
+            height: 64px;
+            display: inline-block;
+            border-radius: 50%;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            transform: scale(1);
+            -moz-transform: scale(1);
+            -webkit-transform: scale(1);
+            -webkit-transition: all .3s linear;
+            -moz-transition: all .3s linear;
+            -ms-transition: all .3s linear;
+            -o-transition: all .3s linear;
+            transition: all .3s linear;
+        }
+
+        @media screen and (max-width: 800px) {
+            .contact_img {
+                width: 60%;
+            }
+        }
+
+        .my_font_black {
+            color: black;
+            font-size: 16px;
+        }
+
+    </style>
+</head>
+<body>
+
+<header id="home" class="hero-area">
+
+    <nav class="navbar navbar-expand-lg fixed-top scrolling-navbar">
+        <div class="container">
+            <div class="theme-header clearfix">
+
+                <div class="navbar-header">
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar"
+                            aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                        <span class="lni-menu"></span>
+                        <span class="lni-menu"></span>
+                        <span class="lni-menu"></span>
+                    </button>
+                    <a href="javascript:void(0);" class="navbar-brand"><img style="height: 40px;"
+                                                                            th:src="@{/online/bg.png}" alt=""></a>
+                </div>
+                <div class="collapse navbar-collapse" id="main-navbar">
+                    <ul class="navbar-nav mr-auto w-100 justify-content-end">
+                        <li class="nav-item active">
+                            <a class="nav-link" href="/online">
+                                首页
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link " href="/agent">
+                                代理商合作
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">
+                                立即加盟 010-85860933
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="mobile-menu" data-logo="/online/bg.png"></div>
+    </nav>
+    <div id="carousel-area" style="padding-top: 50px;">
+        <div id="carousel-slider" class="carousel slide carousel-fade" data-ride="carousel">
+            <ol class="carousel-indicators" style="display: none">
+                <li data-target="#carousel-slider" data-slide-to="0" class="active"></li>
+            </ol>
+            <a href="#contact" style="bottom: 20%;left:10%;position: absolute;z-index: 999">
+                <img th:src="@{/online/sc/img/contact.png}" class="contact_img">
+            </a>
+            <div class="carousel-inner" role="listbox" id="listbox">
+                <!--                <div class="carousel-item active" >-->
+
+                <!--                    <img th:src="@{/online/assets/img/slider/sc_bg3.jpg}" width="100%">-->
+                <!--                </div>-->
+            </div>
+        </div>
+    </div>
+
+</header>
+
+
+<div id="pricing" class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">为什么选择与我们合作</h2>
+        </div>
+        <div class="row pricing-tables">
+            <div id="a1" class="col-lg-6 col-md-4 col-xs-12">
+                <div class="pricing-table border-color-defult">
+                    <div class="pricing-details">
+                        <div class="icon">
+                            <i class="lni-rocket"></i>
+                        </div>
+                        <div id="a1_section_div">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="a2" class="col-lg-6 col-md-4 col-xs-12">
+                <div class="pricing-table pricing-active border-color-red">
+                    <div class="pricing-details">
+                        <div class="icon">
+                            <i class="lni-drop"></i>
+                        </div>
+                        <div id="a2_section_div">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="a3" class="col-lg-6 col-md-4 col-xs-12" style="padding-top: 10px;">
+                <div class="pricing-table border-color-defult">
+                    <div class="pricing-details">
+                        <div class="icon">
+                            <i class="lni-dashboard"></i>
+                        </div>
+                        <div id="a3_section_div">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="a4" class="col-lg-6 col-md-4 col-xs-12" style="padding-top: 10px;">
+                <div class="pricing-table border-color-red">
+                    <div class="pricing-details">
+                        <div class="icon">
+                            <i class="lni-direction"></i>
+                        </div>
+                        <div id="a4_section_div">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="category section bg-white">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">如果您满足以下条件，欢迎我们携手共赢</h2>
+        </div>
+        <div class="row" id="rowFactor">
+        </div>
+    </div>
+</section>
+
+<section class="category section bg-white">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">合作流程</h2>
+        </div>
+        <div class="row">
+            <div class="col-lg-2"></div>
+            <div class="col-lg-8" id="process">
+<!--                <img th:src="@{/online/sc/img/process.png}" style="width:100%;">-->
+            </div>
+            <div class="col-lg-2"></div>
+        </div>
+    </div>
+</section>
+
+
+<section id="contact" class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">诚邀合作，每城代理权先到先得</h2>
+            <p>请填写以下信息，我们将于1个工作日与您联系</p>
+        </div>
+        <div class="row">
+            <div class="contact-form">
+                <div class="container">
+                    <div class="row contact-form-area">
+                        <div class="col-md-12 col-lg-12 col-sm-12">
+                            <div class="contact-block">
+                                <form id="contactForm" novalidate="true">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <input type="text" class="form-control" id="companyName"
+                                                       name="companyName"
+                                                       placeholder="公司名称" required="" data-error="请输入公司名称">
+                                                <div class="help-block with-errors"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <input type="text" placeholder="联系人名称" id="concatName"
+                                                       class="form-control"
+                                                       name="concatName" required="" data-error="请输入联系人名称">
+                                                <div class="help-block with-errors"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group" style="position: relative">
+                                                <input type="text" class="form-control" name="telephone" id="telephone"
+                                                       placeholder="联系电话"
+                                                       required="" data-error="请输入联系电话">
+                                                <a id="getCode" onclick="getCode()" style="position: absolute;top: 0px;right: 0px;height: 41px;" class="btn btn-common"><p style="color: white;line-height: 20px;" id="p_code">获取验证码</p></a>
+                                                <div class="help-block with-errors"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <input type="text" class="form-control" name="code" id="code"
+                                                       placeholder="验证码"
+                                                       required="" data-error="请输入验证码">
+                                                <div class="help-block with-errors"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <input type="text" placeholder="有意合作城市" class="form-control"
+                                                       name="city" id="city"
+                                                       data-error="请输入有意合作城市">
+                                                <div class="help-block with-errors"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                        <textarea class="form-control" id="detail" placeholder="公司介绍:主营业务、客户资源情况"
+                                                  rows="5"></textarea>
+                                                <div class="help-block with-errors"></div>
+                                            </div>
+                                            <div class="submit-button">
+                                                <button class="btn btn-common disabled" id="submit" type="submit"
+                                                        style="pointer-events: all; cursor: pointer;">提交信息
+                                                </button>
+                                                <div id="msgSubmit" class="h3 text-center hidden"></div>
+                                                <div class="clearfix"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+
+    <section class="footer-Content">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-2 col-md-4 col-xs-12">
+                    <div class="widget">
+                        <ul class="menu">
+                            <li><a href="/online">首页</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-xs-12">
+                    <div class="widget">
+                        <ul class="menu">
+                            <li><a href="/agent">代理商合作</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-xs-12">
+                    <div class="widget">
+                        <ul class="menu">
+                            <li><a href="#contact">立即加盟</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 col-xs-12">
+                    <div class="widget">
+                        <p>关注公众号
+                        </p>
+                        <img th:src="@{/online/sc_ewm.png}" style="width: 64px;">
+                    </div>
+                </div>
+                <div class="col-lg-12 col-md-4 col-xs-12">
+                    <div class="widget">
+                        <p>公司邮箱:sckj@ifacebox.com &nbsp;联系电话:010-85860933</p>
+                    </div>
+                </div>
+                <div class="col-lg-12 col-md-4 col-xs-12">
+                    <div class="widget">
+                        <p>公司地址：北京市朝阳区东三环南路1号院2号-佳龙大厦11层</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div id="copyright">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="site-info text-center">
+                        <p>© 2021 北京三川创视科技有限公司 版权所有 京ICP备19025875号-2</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</footer>
+
+
+<a href="#" class="back-to-top">
+    <i class="lni-arrow-up"></i>
+</a>
+
+
+<script th:src="@{/online/assets/js/jquery-min.js}"></script>
+<script th:src="@{/online/assets/js/popper.min.js}"></script>
+<script th:src="@{/online/assets/js/bootstrap.min.js}"></script>
+<script th:src="@{/online/assets/js/owl.carousel.min.js}"></script>
+<script th:src="@{/online/assets/js/jquery.slicknav.js}"></script>
+<script th:src="@{/online/assets/js/jquery.counterup.min.js}"></script>
+<script th:src="@{/online/assets/js/waypoints.min.js}"></script>
+<script th:src="@{/online/assets/js/form-validator.min.js}"></script>
+<script th:src="@{/online/assets/js/contact-form-script.js}"></script>
+<script th:src="@{/online/assets/js/main.js}"></script>
+<script th:src="@{/online/js/sc_banner.js}"></script>
+<script th:src="@{/online/js/sc_agent.js}"></script>
+<script>
+    $('#a1').hover(function () {
+        $("#a1_div").css('display', 'none');
+        $("#a1_div_detail").css('display', 'block');
+    }, function () {
+        $("#a1_div").css('display', 'block');
+        $("#a1_div_detail").css('display', 'none');
+    });
+    $('#a2').hover(function () {
+        $("#a2_div").css('display', 'none');
+        $("#a2_div_detail").css('display', 'block');
+    }, function () {
+        $("#a2_div").css('display', 'block');
+        $("#a2_div_detail").css('display', 'none');
+    });
+    $('#a3').hover(function () {
+        $("#a3_div").css('display', 'none');
+        $("#a3_div_detail").css('display', 'block');
+    }, function () {
+        $("#a3_div").css('display', 'block');
+        $("#a3_div_detail").css('display', 'none');
+    });
+    $('#a4').hover(function () {
+        $("#a4_div").css('display', 'none');
+        $("#a4_div_detail").css('display', 'block');
+    }, function () {
+        $("#a4_div").css('display', 'block');
+        $("#a4_div_detail").css('display', 'none');
+    });
+</script>
+<script>
+    $(function () {
+        load_online_banner(2);
+        loadOnlineTitle();
+    })
+</script>
+</body>
+</html>

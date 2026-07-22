@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <style>
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            图片管理<a id="fieldQuery" href="javascript:" class="layui-a-tips" style="display: none;">更多查询条件</a>
+        </div>
+        <div class="layui-card-body layui-form">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">标题</label>
+                    <div class="layui-input-inline">
+                        <input type="text" id="s_filename" class="layui-input" placeholder="标题">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <label class="layui-form-label">类型</label>
+                    <div class="layui-input-inline">
+                        <select id="s_moduleType" lay-filter="s_moduleType">
+                            <option value="" selected>请选择</option>
+                            <option value="1">banner图</option>
+                            <option value="2">全时全景</option>
+                            <option value="3">营销目标</option>
+                            <option value="4">推广效果</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" style="display: none;">
+                    <label class="layui-form-label">状态</label>
+                    <div class="layui-input-inline">
+                        <select id="s_status" lay-filter="s_status">
+                            <option value="" selected>请选择</option>
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="cms-banner-table" lay-filter="cms-banner-table"></table>
+            <script type="text/html" id="cms-banner-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="add-toolbar" lay-tips="推广效果类图片的分别率为:185*45;<br/
+                    >banner图片分别率为:2700*800<br>营销目标类图片：280*200">
+                        <i class="layui-icon">&#xe61f;</i>添加
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="cms-banner-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit-tool">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del-tool">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+
+<!-- 表单编辑 -->
+<form class="layui-form" id="cms-banner-form" lay-filter="cms-banner-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>标题</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <input type="text" id="name" name="name" lay-verify="required" placeholder="请输入标题"
+                   autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">描述</label>
+        <div class="layui-input-block">
+            <textarea placeholder="请输入描述内容" class="layui-textarea" name="description"></textarea>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">类型</label>
+        <div class="layui-input-block">
+            <select name="moduleType" lay-filter="moduleType" lay-verify="required">
+                <option value="" selected>请选择</option>
+                <option value="1">banner图</option>
+                <option value="2">全时全景</option>
+                <option value="3">营销目标</option>
+                <option value="4">推广效果</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item" id="iconUrlDiv" style="display: none">
+        <label class="layui-form-label"></span>图标地址</label>
+        <div class="layui-input-block">
+            <input type="text" id="iconUrl" name="iconUrl" placeholder="请输入图标地址"
+                   autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"></span>图片地址</label>
+        <div class="layui-input-block">
+            <input type="text" id="fileUrl" name="fileUrl" placeholder="请输入图片地址"
+                   lay-verify="required" autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"></span>序号</label>
+        <div class="layui-input-block">
+            <input type="text" id="orderId" name="orderId" lay-verify="number" placeholder="请输入序号"
+                   autocomplete="off"
+                   class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">状态</label>
+        <div class="layui-input-block">
+            <select name="status" lay-filter="status" lay-verify="required">
+                <option value="0" selected>停用</option>
+                <option value="1">启用</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="cms-banner-submit" id="cms-banner-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/ad/js/showImg.js}"></script>
+<script th:src="@{/views/cms/js/cms_banner.js}"></script>
+</body>
+</html>
+
+

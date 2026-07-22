@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="stylesheet" th:href="@{/city-picker/css/city-picker.css}" media="all">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <style>
+        .shadows {
+            background-color: transparent !important;
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0) !important;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            点位定价
+<!--
+            <a id="fieldQuery" href="javascript:;" class="layui-a-tips" style="display: none;">更多查询条件</a>
+-->
+        </div>
+        <div class="layui-card-body">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">省市区</label>
+                    <div class="layui-input-inline" style="width:390px">
+                        <input type="text" autocomplete="on" class="layui-input" id="city-picker" name="city-picker" readonly="readonly" data-toggle="city-picker" placeholder="请选择">
+                    </div>
+                </div>
+                <div class="layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form-label">点位名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="poiName" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form layui-form-label">场景&屏幕</label>
+                    <div class="layui-input-inline">
+                        <select id="industryId_query" lay-filter="industryId_query"></select>
+                    </div>
+                    <div class="layui-input-inline">
+                        <select id="sceneId_query" lay-filter="sceneId_query"></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form layui-form-label">媒体方</label>
+                    <div class="layui-input-inline">
+                        <select id="mediaId_query" lay-filter="mediaId_query"></select>
+                    </div>
+                </div>
+                <div class="layui-form layui-inline" name="fieldBoxQuery" >
+                    <label class="layui-form layui-form-label">标签&属性</label>
+                    <div class="layui-input-inline">
+                        <select id="label_parent_query" lay-filter="label_parent_query"></select>
+                    </div>
+                    <div class="layui-input-inline">
+                        <select id="label_name_query" lay-filter="label_name_query"></select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                    <button id="query-report" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe67d;</i>导出
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="price-table" lay-filter="price-table"></table>
+
+            <script type="text/html" id="price-tool">
+                <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="price">
+                    <i class="layui-icon">&#xe65e;</i>定价
+                </button>
+            </script>
+            <script type="text/html" id="price-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="bulkPricing-toolbar">
+                        <i class="layui-icon">&#xe65e;</i>批量定价
+                    </button>
+                    -->
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="reset-toolbar">
+                        <i class="layui-icon">&#xe669;</i>重置条件
+                    </button>
+                    -->
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<form class="layui-form" id="price-form" lay-filter="price-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">点位名称</label>
+        <div class="layui-input-block">
+            <input type="text" name="poiName" readonly="readonly" placeholder="请输入媒体方名称" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">广告类型</label>
+        <div class="layui-input-block">
+            <input type="text" name="adsTypeName" readonly="readonly" placeholder="请输入媒体方名称" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">广告位</label>
+        <div class="layui-input-block">
+            <input type="text" name="adslotName" readonly="readonly" placeholder="请输入媒体方名称" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>定价</label>
+        <div class="layui-input-block">
+            <input type="hidden" name="poiId" class="layui-input">
+            <input type="hidden" name="adslotId" class="layui-input">
+            <input type="number" lay-verify="required" step="0.1" min="1" max="100" name="price" placeholder="请输入定价（单屏/天）" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="price-submit" id="price-submit" value="确认">
+    </div>
+</form>
+
+<form class="layui-form" id="bulkPricing-form" lay-filter="bulkPricing-form" style="padding: 15px;display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>广告类型</label>
+        <div class="layui-input-block">
+            <select id="adsTypeId" lay-filter="adsTypeId" name="adsTypeId" lay-verify="required"></select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">广告位</label>
+        <div class="layui-input-block">
+            <select id="adslotId_from" lay-filter="adslotId_from" name="adslotId" lay-verify=""></select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">区域</label>
+        <div class="layui-input-block"> <!-- style="width:400px"-->
+            <input type="text" autocomplete="on" class="layui-input" id="city-picker-from" name="cityPicker" readonly="readonly" data-toggle="city-picker" placeholder="请选择">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">场景</label>
+        <div class="layui-input-block">
+            <select id="industry" lay-filter="industry" name="industryId" lay-verify="">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">屏幕</label>
+        <div class="layui-input-block">
+            <select id="sceneId_import" name="sceneId" lay-filter="sceneId" lay-verify="">
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">标签&属性</label>
+        <div class="layui-input-block">
+            <div class="layui-input-inline">
+                <select id="label_parent_query2" lay-filter="label_parent_query2"></select>
+            </div>
+            <div class="layui-input-inline">
+                <select id="label_name_query2" lay-filter="label_name_query2"></select>
+            </div>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>定价</label>
+        <div class="layui-input-block">
+            <input type="number" lay-verify="required" step="0.1" min="1" max="100" id="price_from" name="price" placeholder="请输入定价（单屏/天）" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="bulkPricing-submit" id="bulkPricing-submit" value="确认">
+    </div>
+</form>
+<div id="show" style="display:none;">
+    <div id="speed_tool" class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="progress">
+        <div class="layui-progress-bar layui-bg-blue" lay-percent="0%"></div>
+    </div>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/city-picker/js/city-picker.data.js}"></script>
+<script th:src="@{/city-picker/js/city-picker.js}"></script>
+<script th:src="@{/views/resource/js/price_info.js}"></script>
+</body>
+</html>

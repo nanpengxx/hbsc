@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, media-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">接入媒体</div>
+
+        <div class="layui-card-body">
+            <table class="layui-hide" id="media-table" lay-filter="media-table"></table>
+            <script type="text/html" id="media-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="add-toolbar">
+                        <i class="layui-icon">&#xe654;</i>添加
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="media-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit-tool">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del-tool">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="media-form" lay-filter="media-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">媒体方名称</label>
+        <div class="layui-input-block">
+            <input type="text" id="mediaName" name="mediaName" lay-verify="required" placeholder="请输入媒体方名称" autocomplete="off" class="layui-input">
+        </div>    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">媒体方描述</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <input type="hidden" id="mediaId" name="mediaId" class="layui-input">
+            <input type="text" id="describes" name="describes" placeholder="请输入媒体方描述" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="media-submit" id="media-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/layui-admin/modules/xm-select.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        const fn = {
+            dump: function (item) {
+                $('#id').val(0);
+                if (item) {
+                    form.val('media-form', item);//表单赋值
+                } else {
+                    $('#media-form')[0].reset();//清空表单
+                }
+            }
+            //打开编辑窗口
+            , edit: function (item) {
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: (item) ? '媒体方编辑' : '媒体方添加'
+                    , area: '100'
+                    , content: $('#media-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(media-submit)', function (data) {
+                            fn.save(data.field, function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#media-submit').trigger('click');
+                    }
+                });
+            }
+            //删除
+            , del: function (item) {
+                layer.confirm('是否删除【' + item.mediaName + '（' + item.mediaName + '）】媒体方？', {
+                    title: '删除'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../resource/media/delete.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {mediaId:item.mediaId}
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            tableRender.reload();
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../resource/media/' + ((data.id === '0') ? 'save.json' : 'edit.json')
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: (data.id === '0') ? 'post' : 'put'
+                    , data: JSON.stringify(data)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+        };
+        const tableRender = table.render({
+            id: 'media-table'
+            , elem: '#media-table'
+            , toolbar: '#media-toolbar'
+            , url: '../../resource/media/list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'mediaId', title: '媒体ID', width: 120}
+                    , {field: 'mediaName', title: '媒体名称',minWidth: 150}
+                    , {field: 'describes', title: '描述'}
+                    , {field: 'createTime', title: '创建时间', width: 120, hide: true}
+                    , {field: 'updateTime', title: '修改时间', width: 120, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#media-tool', width: 140}
+                ]
+            ]
+        });
+        //绑定工具栏事件
+        table.on('toolbar(media-table)', function (obj) {
+            const items = table.checkStatus('media-table').data;
+            if (obj.event === 'add-toolbar') {
+                fn.edit();
+            } else if (obj.event === 'edit-toolbar' || obj.event === 'del-toolbar' || obj.event === 'reset-toolbar') {
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                } else {
+                    if (obj.event === 'edit-toolbar') {
+                        fn.edit(items[0]);
+                    } else if (obj.event === 'del-toolbar') {
+                        fn.del(items[0]);
+                    }
+                }
+            } else if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(media-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'edit-tool') {
+                fn.edit(item);
+            } else if (obj.event === 'del-tool') {
+                fn.del(item);
+            }
+        });
+    });
+</script>
+</body>
+</html>
+
+

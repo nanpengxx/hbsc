@@ -1,0 +1,166 @@
+.title p {
+    font-size: 34px !important;
+    font-weight: 500;
+    line-height: 56px !important;
+    text-align: center;
+    color: #333333;
+}
+
+.title span {
+    font-size: 20px !important;
+    display: block;
+    text-align: center;
+    line-height: 27px !important;
+    color: #999999;
+}
+.put_in_nav {
+    width: 100%;
+    height: 84px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 1px solid #DFE1EB;
+}
+
+.put_in {
+    display: none;
+}
+
+.put_in .put_in_main:last-child{
+    padding-bottom: 80px;
+}
+
+.put_in.on{
+    display: block;
+}
+
+.put_in_mainBox{
+    width: 100%;
+    padding-top: 79px;
+    margin-top: 61px;
+    background: #F9FBFF;
+}
+
+.put_in_mainBox .title p{
+    margin-top: 0;
+}
+
+.put_in_nav span {
+    margin-left: 150px;
+    cursor: pointer;
+    font-size: 26px;
+    line-height: 35px;
+    position: relative;
+    color: #333333
+}
+
+.put_in_nav span.active {
+    color: #0046E8;
+}
+
+.put_in_nav span.active::after {
+    position: absolute;
+    content: "";
+    width: 26px;
+    height: 4px;
+    background: #0046E8;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50px;
+}
+
+.put_in_nav span:first-child {
+    margin-left: 0;
+}
+
+.put_in_main span em{
+    width: auto;
+    display: inline-block;
+}
+
+.put_in_main span {
+    width: 90%;
+    max-width: 1600px;
+    margin: auto;
+    display: block;
+    margin-bottom: 26px;
+    font-size: 16px;
+    line-height: 32px;
+    color: #333333;
+}
+.put_in_box{
+    margin-top: 20px;
+}
+
+.put_in_main p {
+    width: 90%;
+    max-width: 1600px;
+    margin: 40px auto 42px;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 40px;
+    color: #333333;
+}
+
+.put_in_main em {
+    width: 90%;
+    max-width: 1600px;
+    margin: 26px auto 11px;
+    display: block;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 32px;
+    color: #333333;
+}
+
+
+@media (max-width:1440px) {
+
+    .put_in_nav span{
+        font-size: 20px;
+    }
+    .put_in_main p{
+        font-size: 20px;
+        margin: 20px auto;
+    }
+    .put_in_main em{
+        margin: 20px auto;
+    }
+}
+
+@media (max-width:800px) {
+    .put_in_nav span {
+        margin: 0;
+        font-size: 16px;
+    }.put_in_mainBox{
+        padding-top: 40px;
+    }
+    .put_in .put_in_main:last-child{
+        padding-bottom: 40px;
+    }
+    .put_in_nav {
+        width: 90%;
+        margin: auto;
+        justify-content: space-between;
+        height: 60px;
+        margin-top: 20px;
+    }
+    .put_in_nav span.active::after {
+        bottom: -12px;
+    }
+    .put_in_main span {
+        font-size: 14px;
+    }
+    .put_in_main p {
+        font-size: 18px;
+        margin: 20px auto 16px;
+    }
+    .put_in_main em {
+        margin-top: 0;
+        margin-bottom: 12px;
+    }
+    .put_in_main span {
+        margin-bottom: 12px;
+    }
+}

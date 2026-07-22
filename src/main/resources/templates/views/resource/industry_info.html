@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <style>
+        .layui-form-label {
+            width: 100px;
+        }
+        .layui-input-block {
+            margin-left: 130px;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">场景/屏幕</div>
+        <div class="layui-card-body">
+            <table class="layui-hide" id="industry-table" lay-filter="industry-table"></table>
+            <script type="text/html" id="industry-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="add-toolbar">
+                        <i class="layui-icon">&#xe654;</i>添加
+                    </button>
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="fold-toolbar">
+                        <i class="layui-icon">&#xe66b;</i>折叠
+                    </button>
+                    <button class="layui-btn layui-btn-primary layui-btn-sm" lay-event="expand-toolbar">
+                        <i class="layui-icon">&#xe668;</i>展开
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="industry-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="edit-tool">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del-tool">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="attr-tpl">
+                {{# if(d.parentId === 0){ }}
+                <span class="layui-badge layui-bg-green">{{'场景'}}</span>
+                {{# }else{ }}
+                <span class="layui-badge-rim">{{ '屏幕' }}</span>
+                {{# } }}
+            </script>
+        </div>
+    </div>
+</div>
+<!-- 表单编辑 -->
+<form class="layui-form" id="industry-form" lay-filter="industry-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">所属场景</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <select id="parentId" name="parentId" lay-verify="required"></select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">场景/屏幕名称</label>
+        <div class="layui-input-block">
+            <input type="text" id="title" name="title" lay-verify="required" placeholder="请输入场景/屏幕名称" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">场景/屏幕描述</label>
+        <div class="layui-input-block">
+            <input type="text" id="describes" name="describes" lay-verify="" placeholder="请输入场景/屏幕描述" autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="industry-submit" id="industry-submit" value="确认">
+    </div>
+</form>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'treeTable'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const treeTable = layui.treeTable;
+        const fn = {
+            dump: function (item) {
+                $('#id').val(0);
+                if (item) {
+                    form.val('industry-form', item);//表单赋值
+                } else {
+                    $('#industry-form')[0].reset();//清空表单
+                }
+                $('#iconClsClear').attr('class', $('#iconCls').val());
+            }
+            //打开编辑窗口
+            , edit: function (item) {
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: (item) ? '场景/屏幕编辑' : '场景/屏幕添加'
+                    , area: '100'
+                    , content: $('#industry-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        form.on('submit(industry-submit)', function (data) {
+                            fn.save(data.field, function () {
+                                layer.close(index);
+                                fn.root();
+                            });
+                        });
+                        $('#industry-submit').trigger('click');
+                    }
+                });
+            }
+            //删除
+            , del: function (item) {
+                layer.confirm('是否删除【' + item.title + '】场景/屏幕？', {
+                    title: '删除'
+                    , icon: 3
+                    , closeBtn: 0
+                    , skin: 'layui-layer-admin'
+                }, function (index) {
+                    layer.close(index);
+                    const load = layer.load();
+                    admin.req({
+                        url: '../../resource/industry/delete.json'
+                        , dataType: 'json'
+                        , type: 'delete'
+                        , data: {id: item.id,mediaId:item.mediaId}
+                        , success: function (data) {
+                            layer.msg(data.message);
+                            layer.close(load);
+                            treeTableRender.reload();
+                            fn.root();
+                        }
+                        , error: function () {
+                            layer.msg('请求异常，请重试！');
+                            layer.close(load);
+                        }
+                    });
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (data, fn) {
+                const load = layer.load();
+                admin.req({
+                    url: '../../resource/industry/' + ((data.id === '0') ? 'save.json' : 'edit.json')
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: (data.id === '0') ? 'post' : 'put'
+                    , data: JSON.stringify(data)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        treeTableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            //加载顶级菜单
+            , root: function () {
+                admin.req({
+                    url: '../../resource/industry/root.json'
+                    , dataType: 'json'
+                    , type: 'get'
+                    , success: function (data) {
+                        if (data.success) {
+                            $('#parentId').empty().append(new Option('添加场景', '0'));
+                            layui.each(data.data, function (index, item) {
+                                $('#parentId').append(new Option(item.title, item.id));
+                            });
+                            form.render("select");
+                        }
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+            , load: function () {
+                fn.root();
+            }
+        };
+        //生成树形表格
+        const treeTableRender = treeTable.render({
+            id: 'industry-table'
+            , elem: '#industry-table'
+            , toolbar: '#industry-toolbar'
+            , url: '../../resource/industry/list.json'
+            , tree: {
+                iconIndex: 1
+                , idName: 'id'
+                , childName: 'children'
+                , getIcon: function (d) {
+                    return '<i class="' + d.iconCls + '"></i>';
+                }
+            }
+            , parseData: function (data) {
+                return {
+                    "code": data.code
+                    , "msg": data.message
+                    , "count": data.total
+                    , "data": data.data
+                };
+            }
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'title', title: '场景/屏幕名称', width: 250}
+                    , {field: 'describes', title: '场景/屏幕描述'}
+                    , {field: 'attrId', title: '属性', align: 'center', width: 60, templet: '#attr-tpl'}
+                    , {field: 'createUser', title: '创建用户', width: 100, hide: true}
+                    , {field: 'updateUser', title: '修改用户', width: 100, hide: true}
+                    , {field: 'createTime', title: '创建时间', width: 120, hide: true}
+                    , {field: 'updateTime', title: '修改时间', width: 120, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#industry-tool', width: 140}
+                ]
+            ]
+            , done: function () {
+                //treeTableRender.expandAll();
+            }
+        });
+        //绑定工具栏事件
+        treeTable.on('toolbar(industry-table)', function (obj) {
+            const items = treeTableRender.checkStatus();
+            if (obj.event === 'add-toolbar') {
+                if (items.length > 0 && items[0].parentId > 0) {
+                    $('#parentId').val(items[0].parentId);
+                }
+                fn.edit();
+            } else if (obj.event === 'edit-toolbar' || obj.event === 'del-toolbar') {
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                } else {
+                    if (obj.event === 'edit-toolbar') {
+                        fn.edit(items[0]);
+                    } else if (obj.event === 'del-toolbar') {
+                        fn.del(items[0]);
+                    }
+                }
+            } else if (obj.event === 'refresh-toolbar') {
+                treeTableRender.reload();
+            } else if (obj.event === 'expand-toolbar') {
+                treeTableRender.expandAll();
+            } else if (obj.event === 'fold-toolbar') {
+                treeTableRender.foldAll();
+            }
+        });
+        //绑定表格数据行操作事件
+        treeTable.on('tool(industry-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'edit-tool') {
+                fn.edit(item);
+            } else if (obj.event === 'del-tool') {
+                fn.del(item);
+            }
+        });
+        //监听单元格编辑
+        treeTable.on('edit(industry-table)', function (obj) {
+            obj.data[obj.field] = obj.value
+            fn.save(obj.data);
+        });
+        //打开选择菜单图标窗口
+        $('#iconCls').on('click', function () {
+            fn.icon();
+        });
+        $('#iconClsClear').on('click', function () {
+            $('#iconCls').val('');
+            $('#iconClsClear').attr('class', '');
+        });
+        fn.load();
+    });
+</script>
+</body>
+</html>

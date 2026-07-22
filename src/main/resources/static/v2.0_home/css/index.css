@@ -1,0 +1,538 @@
+.index_nav {
+    width: 90%;
+    max-width: 1600px;
+    margin: auto;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.title p {
+    font-size: 48px !important;
+}
+
+.index_nav li {
+    height: 220px;
+    width: 20%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.marketing>div:last-child {
+    justify-content: flex-start;
+}
+
+.effect {
+    position: relative;
+    background: url(../images/effect_bj.png) center bottom/ 100%;
+    padding-bottom: 95px !important;
+}
+
+.index_nav li:nth-child(6),
+.index_nav li:nth-child(7),
+.index_nav li:nth-child(8),
+.index_nav li:nth-child(9) {
+    margin-top: 81px;
+}
+
+.effect p:first-child {
+    position: absolute;
+    width: 525px;
+    height: 100%;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    background: linear-gradient(270deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 62%, #FFFFFF 100%);
+}
+
+.effect p:last-child {
+    position: absolute;
+    width: 525px;
+    height: 100%;
+    z-index: 1000;
+    top: 0;
+    right: 0;
+    background: linear-gradient(-270deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.8) 62%, #FFFFFF 100%);
+}
+
+.effect {
+    width: 90%;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.effect>div {
+    width: 100%;
+}
+
+.swiper-wrapper {
+    -webkit-transition-timing-function: linear !important;
+    /*之前是ease-out*/
+    -moz-transition-timing-function: linear !important;
+    -ms-transition-timing-function: linear !important;
+    -o-transition-timing-function: linear !important;
+    transition-timing-function: linear !important;
+    margin: 0 auto;
+    width: auto !important;
+}
+
+.swiper-slide {
+    width: 11% !important;
+}
+
+.effect img {
+    width: 100%;
+    object-fit: cover;
+    border: 1px solid #E6E6E6;
+    border-radius: 6px;
+    max-height: 100px;
+    margin-right: 3.83%;
+    margin-bottom: 30px;
+}
+
+.index_nav li {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    justify-content: space-between;
+    flex-direction: column;
+}
+
+.index_nav::-webkit-scrollbar {
+    display: none;
+}
+
+.index_nav li:nth-child(5) {
+    margin-right: 0;
+}
+
+.index_nav li span {
+    font-size: 18px;
+    line-height: 24px;
+    color: #333333;
+    margin-top: 20px;
+}
+
+.index_nav li span:nth-child(3) {
+    font-size: 15px;
+    margin-top: 10px;
+}
+
+.index_nav img {
+    height: 132px;
+}
+
+.index_nav li.active .index_nav_icon {
+    display: none;
+}
+
+.index_nav li.active .index_nav_img {
+    display: block;
+}
+
+.index_nav li .index_nav_img {
+    display: none;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.index_nav li .index_nav_img:hover {
+    transform: scale(1.1);
+    transition: .5s;
+}
+
+.index_nav li.active span {
+    display: none;
+}
+
+.advertising {
+    width: 90%;
+    margin: 51px auto 0;
+    max-width: 1600px;
+    position: relative;
+    display: none;
+    min-height: 200px;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 12px rgba(0, 70, 232, 0.06);
+}
+
+.advertising.on {
+    display: flex;
+}
+
+.marketingBox {
+    margin-top: 86px;
+    padding-top: 73px;
+    background: url(../images/marketingBox_bj1.png) top/100%;
+}
+
+.marketingBox>div {
+    background: url(../images/marketingBox_bj.png) top left/100%;
+}
+
+.advertising_left {
+    min-height: 200px;
+    height: 100%;
+    background: #0046E8;
+    box-shadow: 0px 0px 12px rgba(0, 70, 232, 0.06);
+    max-width: 350px;
+    flex: 1;
+}
+
+.advertising_left p {
+    padding-top: 49px;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 35px;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+    margin-left: 50px;
+}
+
+.advertising_left span {
+    margin-left: 50px;
+    font-size: 16px;
+    line-height: 21px;
+    color: #FFFFFF;
+}
+
+.advertising_left div {
+    width: 55px;
+    height: 3px;
+    background: #FFFFFF;
+    margin-bottom: 4px;
+    margin-left: 50px;
+    margin-top: 20px;
+}
+
+.advertising>p {
+    font-size: 16px;
+    line-height: 38px;
+    width: 60%;
+    max-width: 1022px;
+    color: #666666;
+    margin-left: 57px;
+    margin-top: 52px;
+}
+
+.advertisingBox {
+    padding-top: 63px;
+}
+
+.advertising img {
+    position: absolute;
+    right: -5px;
+    width: 7%;
+    bottom: -5px;
+}
+
+.advertisingBox .title p {
+    margin-top: 0 !important;
+}
+
+.marketingBox .title p {
+    margin-top: 0;
+}
+
+.marketing {
+    display: flex;
+    max-width: 1600px;
+    width: 90%;
+    min-height: 508px;
+    margin: auto;
+    align-items: flex-start;
+}
+
+.marketing>div {
+    width: 90%;
+    display: flex;
+    height: 100%;
+    min-height: 508px;
+    flex-wrap: wrap;
+    margin: 0 !important;
+    justify-content: space-between;
+}
+
+.marketing>.marketing_item img {
+    height: 508px;
+}
+
+.marketing>div:nth-child(3) .marketing_item:first-child {
+    height: 298px;
+}
+
+.marketing>div:nth-child(3) .marketing_item:last-child {
+    height: 210px;
+}
+
+.marketing_item {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+.marketing_item>img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    font-family: "object-fit: cover;";
+}
+
+.marketing_item div img {
+    margin-right: 10px;
+    margin-left: 19px;
+}
+
+.advertisingBox {
+    background: url(../images/advertisingBox_bj.png) no-repeat;
+}
+
+.marketing_item:hover>img {
+    transform: scale(1.2);
+    transition: .5s;
+}
+
+.marketing_item:first-child>div>img {
+    position: unset;
+    width: auto;
+    height: auto;
+}
+
+.marketing>div:first-child {
+    max-width: 328px;
+    height: 100%;
+    position: relative;
+}
+
+.marketing>div:nth-child(2) {
+    max-width: 472px;
+}
+
+.marketing>div:nth-child(2)>div:nth-child(1) {
+    height: 233px;
+}
+
+.marketing>div:nth-child(2)>div:nth-child(2) {
+    max-width: 256px;
+    width: 55%;
+    height: 275px;
+}
+
+.marketing>div:nth-child(2)>div:nth-child(3) {
+    max-width: 216px;
+    height: 275px;
+    width: 46%;
+}
+
+.marketing>div:last-child .marketing_item {
+    height: 254px;
+}
+
+.marketing>div:nth-child(3) {
+    max-width: 356px;
+}
+
+.marketing>div:nth-child(4) {
+    max-width: 444px;
+}
+
+.marketing_bottom {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 50px;
+    left: 0;
+    background-color: rgba(242, 247, 255, .8);
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    line-height: 24px;
+    color: #313233;
+}
+
+.phone_marketing {
+    display: none;
+}
+
+@media (max-width:1800px) {
+    .marketing>div:nth-child(2)>div:nth-child(3) {
+        width: 45%;
+    }
+    .marketing_bottom {
+        font-size: 16px;
+    }
+    .marketing_item div img {
+        margin-right: 5px;
+        margin-left: 6px;
+    }
+}
+
+@media (max-width:1440px) {
+    .marketing_bottom {
+        font-size: 12px;
+    }
+}
+
+@media (max-width:800px) {
+    .advertisingBox {
+        padding-top: 0;
+    }
+    .title {
+        padding-top: 20px;
+    }
+    .advertising_left {
+        min-height: 150px;
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+    }
+    .advertising_left p {
+        padding-top: 0;
+    }
+    .marketing {
+        flex-wrap: wrap;
+    }
+    .marketing>div {
+        width: 50%;
+    }
+    .marketing>div:nth-child(2)>div:nth-child(2) {
+        height: 132px;
+    }
+    .marketing>div:nth-child(2)>div:nth-child(3) {
+        height: 132px;
+    }
+    .advertising>p {
+        font-size: 14px;
+        line-height: 26px;
+    }
+    .advertising {
+        margin-top: 28px;
+    }
+    .index_nav {
+        width: 100%;
+        padding-bottom: 20px;
+    }
+    .marketing>div {
+        min-height: 264px;
+    }
+    .marketing>div:nth-child(2)>div:nth-child(1) {
+        height: 132px;
+    }
+    .marketing_bottom {
+        font-size: 13px;
+        height: 30px;
+    }
+    .advertising>p {
+        width: 90%;
+        margin: auto;
+        padding-bottom: 20px;
+        padding-top: 20px;
+    }
+    .marketingBox {
+        margin-top: 0;
+        padding-top: 0;
+        margin-bottom: 0;
+    }
+    .index_nav img {
+        width: 70%;
+    }
+    .index_nav li {
+        width: 29%;
+        justify-content: center;
+        margin-top: 0 !important;
+    }
+    .advertising img {
+        display: none;
+    }
+    .effect {
+        background: url(../images/phone_effect_bj.png) center bottom/100% 100%;
+    }
+    .index_nav {
+        width: 95%;
+        justify-content: space-around;
+        margin: auto;
+    }
+    .index_nav img {
+        height: auto;
+    }
+    .index_nav li span {
+        text-align: center;
+        font-size: 16px;
+    }
+    .index_nav li span:nth-child(3) {
+        font-size: 13px;
+    }
+    .marketing {
+        display: none;
+    }
+    .phone_marketing {
+        width: 100% !important;
+        display: flex;
+    }
+    .effect a {
+        width: 29%;
+        margin-right: 5.83%;
+    }
+    .effect a:nth-child(7n) {
+        margin-right: 5.83%;
+    }
+    .effect a:nth-child(3n) {
+        margin-right: 0;
+    }
+    .effect {
+        padding-bottom: 0 !important;
+        margin-top: 40px;
+    }
+    .swiper-slide {
+        width: 30% !important;
+    }
+    .marketing>div:first-child {
+        width: 100%;
+        min-height: 132px;
+        max-width: unset;
+    }
+    .marketing_item {
+        height: 132px !important;
+    }
+    .effect {
+        margin-bottom: 40px !important;
+    }
+    .marketing>div:first-child>div {
+        width: 50%;
+    }
+    .marketing>div:nth-child(2) {
+        min-height: unset;
+        max-width: 100%;
+    }
+    .marketing>div:nth-child(2)>div:nth-child(1) {
+        width: 50%;
+    }
+    .marketing>div:nth-child(2) {
+        width: 100%;
+    }
+    .marketing>div:nth-child(2)>div:nth-child(2) {
+        width: 50%;
+    }
+    .marketing>div:nth-child(2)>div:nth-child(3) {
+        width: 50%;
+    }
+    .advertising.on {
+        display: block;
+    }
+    .effect p {
+        display: none;
+    }
+    .advertising_left {
+        max-width: unset;
+    }
+    .index_nav li.active .index_nav_img {
+        display: none;
+    }
+    .index_nav li.active span {
+        display: block;
+    }
+    .index_nav li.active .index_nav_icon {
+        display: block;
+    }
+}

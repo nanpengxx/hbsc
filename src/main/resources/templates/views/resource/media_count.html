@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, media-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">媒体方点位统计</div>
+        <div class="layui-card-body">
+            <table class="layui-hide" id="media-table" lay-filter="media-table"></table>
+            <script type="text/html" id="media-toolbar">
+                <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                    <i class="layui-icon">&#xe669;</i>刷新
+                </button>
+            </script>
+        </div>
+    </div>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/layui-admin/modules/xm-select.js}"></script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        const fn = {
+            dump: function (item) {
+                $('#id').val(0);
+                if (item) {
+                    form.val('media-form', item);//表单赋值
+                } else {
+                    $('#media-form')[0].reset();//清空表单
+                }
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            },
+            format: function (num) {
+                if(num==null){
+                    num='';
+                }
+                return (num + '').replace(/(\d{1,3})(?=(\d{3})+(?:$|\.))/g, '$1,');
+            }
+        };
+
+        const tableRender = table.render({
+            id: 'media-table'
+            , elem: '#media-table'
+            , toolbar: '#media-toolbar'
+            , url: '../../resource/media/countList.json'
+            , page: true
+            ,totalRow: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'mediaName', title: '媒体方名称',totalRowText: '合计'}
+                    , {field: 'poiNumber', title: '点位数量',align:'right', sort: true, width:120,totalRow: true,templet: function (d) {
+                        return fn.format(d.poiNumber)}}
+                    , {field: 'screenNumber', title: '屏幕数量', align:'right', sort: true,width:120, totalRow: true,templet: function (d) {
+                        return fn.format(d.screenNumber)}}
+                ]
+            ]
+            ,done:function(res, curr, count){//用于合计数据取整数
+                var divArr = $(".layui-table-total div.layui-table-cell");
+                $.each(divArr,function (index,item) {
+                    var _div = $(item);
+                    var content = _div.html();
+                    content = content.replace(".00","");
+                    _div.html(content);
+                });
+            }
+        });
+        //绑定工具栏事件
+        table.on('toolbar(media-table)', function (obj) {
+            const items = table.checkStatus('media-table').data;
+            if (obj.event === 'add-toolbar') {
+                fn.edit();
+            } else if (obj.event === 'edit-toolbar' || obj.event === 'del-toolbar' || obj.event === 'reset-toolbar') {
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                } else {
+                    if (obj.event === 'edit-toolbar') {
+                        fn.edit(items[0]);
+                    } else if (obj.event === 'del-toolbar') {
+                        fn.del(items[0]);
+                    }
+                }
+            } else if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(media-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'edit-tool') {
+                fn.edit(item);
+            } else if (obj.event === 'del-tool') {
+                fn.del(item);
+            }
+        });
+    });
+</script>
+</body>
+</html>
+
+

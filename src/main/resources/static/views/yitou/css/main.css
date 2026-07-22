@@ -1,0 +1,208 @@
+html, body {
+    height: 100%;
+    background-color: var(--weui-BG-0);
+    color: var(--weui-FG-0);
+}
+
+body {
+    font-family: -apple-system-font, Helvetica Neue, Helvetica, sans-serif
+}
+.content{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.panel-card{
+    margin-left: 10px;
+    margin-right: 10px;
+    border-radius: 10px;
+}
+.icon-return {
+    top: 10px;
+    margin-left: 20px;
+    padding-top:5px;
+    padding-bottom:5px;
+    width: 20px;
+    height: 20px;
+    display: block;
+    border: none;
+    float: left;
+    background-size: 30px;
+    background-repeat: no-repeat;
+    background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAACh0lEQVRoQ+3ZMW8TMRQH8PcOsTBQISExVCIRCwgWFvZ+hZYBpIrEcTYkBsTGlI2VDamL3YEBpWJoR1BJaOlXYEzyDYp0bMRGRjnJoDuWs/1e3EbKeHf55b33vzsb4YJ98IJ54RKce8XZV1gIcQ8AviDiD2vtC631pzZFYQ2WUt611p4CwM0VcqqU2soSXIN1ztdKqTfZgRuw75RSz9tg3bHsWjomlh04NpYVOAWWDbjf7z8oimLipbH7bUopJdvO7L/Hk8+wwyLiCSLe8H6cww4BwGYFTo0lbWkKLBmYCksCrsNaa99rrZ/FmFnS0GrCdrvd3mg0MqEDqu58yVKaAzZZSwshHgLAsX/rcW2csrJVtaNXeIWdIuL16qJU2OgVrsMCwEGn03mSamaThVYTtizLp+PxeJkioJKFFldslJbmjA0O5o4NCm7AHpZluUM5s1FCSwjxCAA++7ceADiczWaPJ5PJL6qAihJaUspdY8w+Il7xLsASG6SlhRA/EfGa91BxNJ/Pd7hVNtiT1mAwOAeADXdCa637Hi0Wi3zBUsptY8wHRLzqwIh/nlbzbWmna0roLEOrmo11QQd9W1oHdFDwOrR3cLCH/uuFn0uQRQE7dMPKJHl6RwNzRUcF/w9N9VIRHVyhazbLDihWP5KAHbphOzQ5OhmYCzopmAM6OZgaTQL20FMAuOUtHESfaTLwCn3HWnuWEk0KpkCTg1OjWYArtDHmKyJu+jMdeh+KDdghh8NhZ7lcfvPRoXcaWYFToNmBY6NZgj20m+nb3pr3W631yzY7GWzBDtXr9TaLojjz0N+VUvezBXvoPQBw0Fda649Zg9vg6o5l3dKhse58l+AY/yqnc/4GvNDoTFOq8FwAAAAASUVORK5CYII=");
+
+}
+
+.navbar-title {
+    margin-left: -20px;
+    padding-top:5px;
+    padding-bottom:5px;
+    text-align: center;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    display: block;
+    text-overflow: ellipsis;
+    font-size: 20px;
+    font-weight:500;
+    color: #333;
+    font-family: -apple-system-font, Helvetica Neue, Helvetica, sans-serif;
+}
+
+.anchorBL{
+    display:none;
+}
+
+.anchorBL{
+    display:none;
+}
+.tf {
+    z-index: 99;
+    top: -50px;
+    position:relative;
+    margin:auto;
+    text-align:center;
+}
+.toufang_but {
+    border-radius: 30px;
+    border: 0;
+    color: #fff;
+    background: #05cef3;
+    background-image: none;
+    background-image: linear-gradient(93deg, #2fe7c9 6%, #0000FF 99%);
+    padding: 8px 20px;
+    font-size: 18px;
+}
+
+.money-panel{
+    background:#hhh;
+    margin-top:10px;
+}
+.money-panel h2 a{
+    float:right;
+    font-size:.5rem;
+    font-weight:normal;
+    color:#5399c5;
+}
+.money-data{
+    width:100%;
+    margin:0 auto;
+    margin-bottom:10px;
+    background-image:url(../images/bejg.png);
+    background-repeat:no-repeat;
+    background-size:100% 100%;
+    /*box-shadow: 0px 6px 6px #afafaf;*/
+}
+
+.money-data ul{
+    overflow:hidden;
+    padding-bottom:20px;
+    color:#fff;
+}
+
+.money-data ul li{
+    float:left;
+    width:49.9%;
+    text-align:center;
+    box-sizing: border-box;
+    font-size:15px;
+    background-image:url(../images/s.png);
+    background-position:left;
+    background-repeat:no-repeat;
+    list-style: none;
+    /*opacity: 0.5;*/
+}
+
+.money-data ul li span{
+    display:block;
+    font-weight:bold;
+
+}
+
+.money-title{
+    text-align:center;
+    padding:10px 0px;
+    color:#fff;
+    font-size:15px;
+}
+
+.money-title p{
+    font-weight:bold;
+    font-size:30px;
+    text-shadow: 0px 2px 3px #ea8336;
+    padding-bottom:6px;
+}
+
+.money-title span{
+    background:#ffffff3b;
+    padding:2px 10px;
+    border-radius: 20px;
+    border:solid 1px #fff;
+}
+
+.money-function{
+    width:100%;
+    background:#efefef;
+    padding:0px 0px;
+}
+.money-function ul{
+    overflow:hidden;
+    width:100%;
+    margin:0 auto;
+    background:#fff;
+    box-shadow:0px 2px 3px #e2e2e2;
+    border-radius:5px;
+}
+.money-function ul li{
+    float:left;
+    width:50%;
+    text-align:center;
+    margin:10px 0px;
+    color:#666;
+    background-image:url(../images/wd1.png);
+    background-repeat:no-repeat;
+    background-position:20%;
+    text-indent:20px;
+    line-height:36px;
+    list-style: none;
+}
+.income_list{
+    position:relative;
+    border-top: solid 1px #e4e4e4;
+    border-bottom: solid 1px #e4e4e4;
+}
+.income{
+    text-align:center;
+    padding:20px 0px;
+}
+.income ul li{
+    overflow:hidden;
+    font-size:15px;
+    color:#666;
+}
+.income ul li a{
+    display:block;
+    color:#fc6e24;
+    font-size:30px;
+    font-weight:bold;
+    padding:10px 0px;
+}
+.income ul li label{
+    display:block;
+    float:left;
+    width:50%;
+    color:#afafaf;
+    font-size:15px;
+}
+.income ul li label span{
+    display:block;
+    color:#333;
+    font-size:20px;
+}
+
+.income_a{
+    position:absolute;
+    left:3%;
+    top:0;
+}

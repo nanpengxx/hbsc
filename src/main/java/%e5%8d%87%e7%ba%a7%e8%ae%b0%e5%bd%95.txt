@@ -1,0 +1,8 @@
+1.设备假删除,通过display字段控制可见,根据规则定义poiid,不在随机生成.相同点位,点位编号固定不变
+点位管理
+com/ifacebox/web/modules/resource/poi/service/PoiResourceService.java
+com/ifacebox/web/modules/resource/poi/dao/PoiResourceDao.java
+点位统计
+com/ifacebox/web/modules/resource/poi/dao/PoiResourceCountDao.java
+可投点位
+com/ifacebox/web/modules/transaction/order/dao/OrderInfoDao.java

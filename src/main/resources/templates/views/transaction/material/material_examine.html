@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, material-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+    <style>
+        .content {
+            width: 100%;
+            height: auto;
+            word-wrap:break-word;
+            word-break:break-all;
+            overflow: hidden;
+        }
+
+        tr,td,th {
+            vertical-align: bottom;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">创意审核</div>
+        <div class="layui-card-body">
+            <div class="layui-form-item layui-form-pane">
+                <div class="layui-inline">
+                    <label class="layui-form-label">创意名称</label>
+                    <div class="layui-input-inline">
+                        <input type="text" class="layui-input" id="materialName_query" placeholder="">
+                    </div>
+                </div>
+                <div class="layui-form layui-inline">
+                    <label class="layui-form-label">审核状态</label>
+                    <div class="layui-input-inline">
+                        <select id = "examineStatus_query" lay-filter = "examineStatus_query"></select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button id="query-field" class="layui-btn layui-btn-sm layui-btn-radius layui-btn-primary">
+                        <i class="layui-icon">&#xe615;</i>查询
+                    </button>
+                </div>
+            </div>
+            <table class="layui-hide" id="material-table" lay-filter="material-table"></table>
+            <script type="text/html" id="material-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="examine-toolbar">
+                        <i class="layui-icon">&#xe679;</i>审核
+                    </button>
+                    <button class="layui-btn layui-btn-sm" lay-event="qualifications-toolbar">
+                        <i class="layui-icon">&#xe6b2;</i>资质
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+            <script type="text/html" id="material-tool">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-normal layui-btn-xs" lay-event="examine-tool">
+                        <i class="layui-icon">&#xe679;</i>审核
+                    </button>
+                    <button class="layui-btn layui-btn-xs" lay-event="qualifications-tool">
+                        <i class="layui-icon">&#xe6b2;</i>资质
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+
+<form class="layui-form" id="examine-form" lay-filter="examine-form" style="display: none;">
+    <div class="layui-form-item">
+        <label class="layui-form-label"><span style="color: red">*</span>物料审核</label>
+        <div class="layui-input-block">
+            <select name="examineStatus" lay-filter="aihao" lay-verify="required">
+                <option value="1">通过</option>
+                <option value="2">拒绝</option>
+            </select>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">审核意见</label>
+        <div class="layui-input-block">
+            <input type="text" style="display: none" name="id" class="layui-input">
+            <textarea placeholder="请输入内容" name="examineMsg" class="layui-textarea"></textarea>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="examine-submit" id="examine-submit" value="确认">
+    </div>
+</form>
+<div id = "qualifications-div" style="display: none;width: 620px;height:350px">
+    <div id  = 'file-div'></div>
+</div>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+<script type="text/html" id="url-tpl">
+    {{# if(d.materialType === 1){ }}
+    <img lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">
+    {{# }else if(d.materialType === 2){ }}
+    <video lay-event="show-img" height="100%" src="{{'../../'+d.materialUrl}}">您的浏览器不支持播放该视频</video>
+    {{# }else{ }}
+    <p>未知！</p>
+    {{# } }}
+</script>
+<script type="text/html" id="status-tpl">
+    {{# if(d.examineStatus === 0){ }}
+    <span class="layui-badge layui-bg-orange">{{'待审'}}</span>
+    {{# }else if(d.examineStatus === 1){ }}
+    <span class="layui-badge layui-bg-blue">{{'通过'}}</span>
+    {{# }else if(d.examineStatus === 2){ }}
+    <span class="layui-badge layui-bg-red">{{'拒绝'}}</span>
+    {{# }else{ }}
+    <span class="layui-badge-rim">{{'未知'}}</span>
+    {{# } }}
+</script>
+<script>
+    layui.config({
+        base: '../../layui-admin/'
+    }).extend({
+        index: 'lib/index'
+    }).use(['index', 'form', 'table'], function () {
+        const $ = layui.$;
+        const admin = layui.admin;
+        console.log(admin)
+        const form = layui.form;
+        const layer = layui.layer;
+        const table = layui.table;
+        function test(val){
+            alert(val);
+        }
+        const fn = {
+            dump: function (item) {
+                $('#examine-form')[0].reset();//清空表单
+                if (item) {
+                    form.val('examine-form', item);//表单赋值
+                }
+            }
+            , getValue: function (item) {
+                return $(item).val();
+            }
+            , query: function () {
+                tableRender.reload({
+                    where: {
+                          materialName: fn.getValue('#materialName_query')
+                        , examineStatus:fn.getValue('#examineStatus_query')
+                    }
+                    , page: {
+                        curr: 1
+                    }
+                });
+            }
+            , getFileType: function (val) {
+                switch (val) {
+                    case 1:
+                        return '图片';
+                    case 2:
+                        return '视频';
+                }
+                return val;
+            }
+            , getFileSize: function (val) {
+                if (val > (1024 * 1024)) {
+                    var s = val / 1024 / 1024 + "";
+                    return s.substring(0, s.indexOf(".") + 3) + " M"
+                }
+                var s = val / 1024 + "";
+                return s.substring(0, s.indexOf(".") + 3) + " KB"
+            }
+            //打开编辑窗口
+            ,examine:function (item){
+                fn.dump(item);
+                admin.popup({
+                    type: 1
+                    , title: '订单审核'
+                    , area: '100'
+                    , content: $('#examine-form')
+                    , btn: ['确定', '取消']
+                    , yes: function (index) {
+                        //绑定用户编辑数据提交
+                        form.on('submit(examine-submit)', function (data) {
+                            fn.save(data.field, function () {
+                                layer.close(index);
+                            });
+                        });
+                        $('#examine-submit').trigger('click');
+                    }
+                });
+            }
+            //保存（POST：添加；PUT：修改）
+            , save: function (data, fn) {
+                const load = layer.load();
+                console.log(data)
+                admin.req({
+                    url: '../../transaction/material/examine.json'
+                    , contentType: "application/json;charset=UTF-8"
+                    , dataType: 'json'
+                    , type: 'put'
+                    , data: JSON.stringify(data)
+                    , success: function (data) {
+                        layer.msg(data.message);
+                        layer.close(load);
+                        tableRender.reload();
+                        if (data.success) {
+                            typeof fn === 'function' && fn();
+                        }
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            ,divLoad:function(id,data){
+                $('#file-div').html("");
+                var html = '<table>'
+                html += '<tr>';
+                for(var i=0; i<data.length;i++){
+                    var url = '../../ads/qualifications/'+id+'/'+data[i]
+                    var name = data[i]
+                    var delId = "del-"+id+"_"+i;
+                    var imageId = "img-"+id+"_"+i;
+                    html += '<td>'
+                    if((i+1)%4===0){
+                        html +='<div style = "text-align: right;padding-top: 10px;padding-right: 20px">';
+                    }else{
+                        html +='<div style = "text-align: right;padding-top: 10px">';
+                    }
+                    var obj = {id:id,name:name};
+                    html +='</div>';
+                    html += '<div class="cmdlist-container" style="text-align:center;width:150px;">';
+                    html += getImage(url,imageId);
+                    html += ' <div class="content"><p class="info">'+name+'</p></div>';
+                    html += '</div> ';
+                    html += '</td>'
+                    if((i+1)%4===0){
+                        html += '</tr><tr>'
+                    }
+                }
+                html += '</tr>';
+                html +='</table>'
+                if(data.length==0){
+                    $('#file-div').append("<div style='text-align: center;width: 620px'><img style='height:300px;' src = 'https://ads-list.oss-cn-beijing.aliyuncs.com/mini_program/image/icons/empty.png'></div>");
+                }else{
+                    $('#file-div').append(html);
+                }
+                $.each(data,function (i){
+                    var name = data[i];
+                    var delId = "del-"+id+"_"+i;
+                    var imageId = "img-"+id+"_"+i;
+                    var url = '../../ads/qualifications/'+id+'/'+data[i]
+                    $('#'+delId).bind('click', function(){
+                        fn.zizhiDel(id,name)
+                    });
+                    $('#'+imageId).bind('click', function(){
+                        window.open(url);
+                    });
+                });
+            }
+            , qualifications: function (item) {
+                console.log(item)
+                form.val('zizhi-form', item);
+                const load = layer.load();
+                admin.req({
+                    url: '../../transaction/material/zizhi/list.json'
+                    , type: 'get'
+                    , async: false
+                    , data: {id:item.id}
+                    , cache: false
+                    , success: function (data) {
+                        fn.divLoad(item.id,data.data);
+                        layer.close(load);
+                        layer.closeAll();
+                        setTimeout(function (){
+                            admin.popup({
+                                type: 1
+                                , title: '物料资质'
+                                , area: ['100','100']
+                                , btn: ['确定', '取消']
+                                , content: $('#qualifications-div')
+                            });
+                        },200)
+                    }
+                    , error: function () {
+                        layer.msg('请求异常，请重试！');
+                        layer.close(load);
+                    }
+                });
+            }
+            , option: function (text, value) {
+                const option = new Option();
+                option.text = text;
+                option.value = value;
+                option.disabled = value === 0;
+                return option;
+            }
+        };
+        const tableRender = table.render({
+            id: 'material-table'
+            , elem: '#material-table'
+            , toolbar: '#material-toolbar'
+            , url: '../../transaction/material/examine_list.json'
+            , page: true
+            , response: {
+                statusName: 'code'
+                , statusCode: 0
+                , msgName: 'message'
+                , countName: 'total'
+                , dataName: 'data'
+            }
+            , cols: [
+                [
+                    {type: 'radio', title: ''}
+                    , {field: 'id', title: '创意ID', width: 120, hide: true}
+                    , {field: 'materialName', title: '创意名称',width: 200}
+                    , {field: 'materialUrl', title: '物料数量',width: 100, align: 'right',templet:function (d) {
+                        if(d.materialUrl==null||d.materialUrl=='null'||d.materialUrl==''){
+                            return 0;
+                        }else{
+                            var urls = d.materialUrl.split(",")
+                            return urls.length;
+                        }
+                    }}
+                    , {field: 'materialUrl', title: '物料内容',align: 'center',width: 200,templet:function (d) {
+                        return rowShow(d);
+                    }}
+                    , {field: 'describes', title: '创意描述'}
+                    // , {field: 'materialMd5', title: 'MD5', width: 120, hide: true}
+                    , {field: 'examineStatus', title: '审核状态', width: 100,align: 'center',templet:'#status-tpl'}
+                    , {field: 'examineMsg', title: '审核意见', width: 120}
+                    , {field: 'examineUser', title: '审核用户', width: 120, hide: true}
+                    , {field: 'createTime', title: '更新时间', width: 170, hide: true}
+                    , {title: '操作', align: 'center', toolbar: '#material-tool', width: 140}
+                ]
+            ]
+        });
+        //绑定工具栏事件
+        table.on('toolbar(material-table)', function (obj) {
+            const items = table.checkStatus('material-table').data;
+            if(obj.event === 'qualifications-toolbar'){
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                }else{
+                    fn.qualifications(items[0]);
+                }
+            } else if (obj.event === 'examine-toolbar') {
+                if (items.length <= 0) {
+                    layer.msg("请选择一条纪录！");
+                }else{
+                    fn.examine(items[0]);
+                }
+            } else if (obj.event === 'refresh-toolbar') {
+                tableRender.reload();
+            }
+        });
+        //绑定表格数据行操作事件
+        table.on('tool(material-table)', function (obj) {
+            const item = obj.data;
+            if (obj.event === 'qualifications-tool') {
+                fn.qualifications(item);
+            } else if (obj.event === 'examine-tool') {
+                fn.examine(item);
+            } else if (obj.event === 'show-img') {
+                showImg('../../' + obj.data.materialUrl, false, obj.data.materialType);
+            }
+        });
+        $('#query-field').on('click', function () {
+            fn.query();
+        });
+
+        $('#examineStatus_query').empty().append(new Option('请选择', ''));
+        $('#examineStatus_query').append(new Option('待审', '0'));
+        $('#examineStatus_query').append(new Option('通过', '1'));
+        $('#examineStatus_query').append(new Option('拒绝', '2'));
+        form.render("select");
+    });
+</script>
+</body>
+</html>

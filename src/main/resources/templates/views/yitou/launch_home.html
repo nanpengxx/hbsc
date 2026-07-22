@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>创视同城易投</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/views/yitou/css/main.css}" media="all">
+</head>
+<body ontouchstart>
+<div class="weui-tab">
+    <div class="weui-navbar">
+        <div class="navbar-title">
+            <a href="material.html"><i class="icon-return"></i></a>
+            <span>物料投放</span>
+        </div>
+    </div>
+    <div class="weui-tab__panel">
+        <!--<div class="weui-cells__title">创建订单</div>-->
+        <form id = 'order_info'>
+            <div class="weui-cells weui-cells_form">
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">订单名称</label></div>
+                    <div class="weui-cell__bd">
+                        <input class="weui-input" name="orderName" type="text" placeholder="请输入订单名称" emptytips="订单名称不能为空" required>
+                        <input id = "materialId" name ='materialId' type="hidden" th:value="${materialId}"/>
+                        <input id = 'poiId' name = "poiId" type="hidden" th:value="${poiId}">
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">开始日期</label></div>
+                    <div class="weui-cell__bd">
+                        <input id = "date1" name = "startTime" class="weui-input" type="text" placeholder="请选择开始日期" emptytips="开始日期不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">结束日期</label></div>
+                    <div class="weui-cell__bd">
+                        <input id = "date2" name = "endTime" class="weui-input" type="text" placeholder="请选择结束日期" emptytips="结束日期不能为空" required>
+                    </div>
+                </div>
+                <div class="weui-cell">
+                    <div class="weui-cell__hd"><label class="weui-label">投放形式</label></div>
+                    <div class="weui-cell__bd">
+                        <input id = "select1" disabled class="weui-input" type="text" placeholder="选择投放形式" emptytips="投放形式不能为空" required>
+                        <input id= "adsType" name="adsTypeId" type="hidden" class="weui-input" placeholder="选择投放形式" emptytips="投放形式不能为空" required th:value="${adTypeId}">
+                    </div>
+                </div>
+            </div>
+        </form>
+        <!-- 带图标和说明的列表项 -->
+        <div class="weui-cells">
+            <!-- 点位列表开始 -->
+            <div id = "terminal_list"></div>
+            <!-- 点位列表结束-->
+            <div id = 'more' class="weui-panel__ft">
+                <a class="weui-cell weui-cell_active weui-cell_access weui-cell_link">
+                    <span class="weui-cell__bd">更多</span>
+                    <span class="weui-cell__ft"></span>
+                </a>
+            </div>
+        </div>
+        <div style = "top:20px;position:relative;">
+            <a id = 'launch-btn' class="weui-btn weui-btn_primary">确认投放</a>
+        </div>
+    </div>
+</div>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/main.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/area-data.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/myjs/launch_home.js}"></script>
+</body>

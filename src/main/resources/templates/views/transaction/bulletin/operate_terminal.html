@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:height="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <style>
+        html, body {
+            background-color: var(--weui-BG-0);
+            color: var(--weui-FG-0);
+        }
+        body {
+            font-family: -apple-system-font, Helvetica Neue, Helvetica, sans-serif
+        }
+        * { touch-action: pan-y;}
+        .level-center {
+            width:100%;position: absolute;top: 50%;transform:translateY(-50%);
+        }
+        .div-fixed{
+            position: fixed;
+            right: 10px;
+            bottom: 10px;
+            width: 30px;
+            height: 30px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body ontouchstart>
+<input id = "orderId" type="hidden" th:value="${orderInfo.orderId}"/>
+<div class="weui-tab" id = "weuiTab">
+    <div class="weui-search-bar" id="searchBar">
+        <form id = "weui-search-bar__form" class="weui-search-bar__form">
+            <div class="weui-search-bar__box">
+                <i class="weui-icon-search"></i>
+                <input id = "search" oninput="fn.query()" type="search" class="weui-search-bar__input" placeholder="搜索:酒店名称/设备编号">
+                <a href="javascript:" id= "weui-icon-clear" class="weui-icon-clear" onclick="fn.query(1)"></a>
+            </div>
+            <label class="weui-search-bar__label">
+                <i class="weui-icon-search"></i>
+                <span>搜索</span>
+            </label>
+        </form>
+        <a href="javascript:" id = "weui-search-bar__cancel-btn" class="weui-search-bar__cancel-btn" onclick="fn.query(1)">取消</a>
+    </div>
+    <div class="weui-tab__panel">
+        <div class="weui-panel weui-panel_access">
+            <div class="weui-panel__bd" id = "terminalList">
+            </div>
+        </div>
+    </div>
+</div>
+<div id = "loadmore" class="weui-loadmore" style="display: none">
+    <i class="weui-loading"></i>
+    <span class="weui-loadmore__tips">正在加载</span>
+</div>
+<div id = "nodata" class="weui-loadmore weui-loadmore_line" style="display: none;">
+    <span class="weui-loadmore__tips" style="background-color:#ededed">暂无更多</span>
+</div>
+<div id = "noOrder" class="weui-loadmore level-center" style="display: none">#767676
+    <span class="weui-loadmore__tips" style="background-color:#ededed;color:#767676">无匹配结果</span>
+</div>
+<div class="div-fixed">
+    <img id="back" th:src="@{/bulletin/images/return.png}" style="height: 100%" onclick="fn.home()">
+</div>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript">
+    var page = 1;
+    var limit = 10;
+    var loading = false; //是否正在加载
+    var completed = false;//是否已经加载完毕
+    var loading = false; //是否正在加载
+    var completed = false;//是否已经加载完毕
+    var isiOS = /(iPhone|iPad|iPod|iOS)/i.test(navigator.userAgent);
+    weui.searchBar('#searchBar');
+    window.onscroll = function() {
+        var a =document.documentElement.clientHeight;
+        var b = document.documentElement.scrollTop;
+        var c = document.documentElement.scrollHeight;
+        if(a + b  >= c-100) {
+            if(loading||completed){
+                return;
+            }
+            page+=1;
+            loading = true;
+            fn.getOrder();
+        }
+    }
+    var fn = {
+        payStatus:function (val){
+            if (val==1){
+                return "待支付"
+            }else{
+                return "已支付"
+            }
+        }
+        ,ifNull(data){
+            if(data){
+                return data;
+            }
+            return '';
+        }
+        ,getOrder: function () {
+            $("#loadmore").show();
+            $("#nodata").hide();
+            $("#noOrder").hide();
+            $.ajax({
+                url: "../../../transaction/bulletin/all_terminal.json",
+                type: "get",
+                contentType: "application/json;charset=UTF-8",
+                dataType: "json",
+                data: {page: page, limit: limit,orderId: $('#orderId').val(),poiName:$('#search').val(),deviceId:$('#search').val()},
+                success: function (result) {
+                    if (result.code == 0) {
+                        if (result.data.length < limit) {
+                            completed = true;
+                            if (result.data.length == 0) {
+                                if(page != 1){
+                                    $("#nodata").show();
+                                }else{
+                                    $("#noOrder").show();
+                                }
+                            }else{
+                                $("#nodata").show();
+                            }
+                        }
+                        $.each(result.data, function (i) {
+                            $("#terminalList").append(fn.getContent(result.data[i]));
+                            $('#poi-'+result.data[i].poiId).on('click', function() { fn.orderPoi(result.data[i])});
+                        })
+                    } else {
+                        weui.topTips(result.message, 3000);
+                    }
+                    loading = false;
+                    $("#loadmore").hide();
+                },
+            });
+        }
+        ,getContent:function (data){
+            const t = [];
+            t.push('<div class="weui-cell">');
+            t.push('    <div class="weui-cell__hd">');
+            t.push('        <img src="../../views/yitou/images/poi.png" style="width:20px;margin-right:5px;display:block"/>');
+            t.push('    </div>');
+            t.push('    <div class="weui-cell__bd">');
+            t.push('        <p>'+data.poiName+'</p>');
+            t.push('        <div class="weui-cell__desc">地址:'+this.ifNull(data.poiAddress)+'</div>');
+            t.push('        <div class="weui-cell__desc">设备:'+this.ifNull(data.deviceId)+'</div>');
+            t.push('    </div>');
+            t.push('    <li id = "poi-'+data.poiId+'"class="weui-btn weui-btn_mini weui-btn_warn">上传</li>');
+            t.push('</div>');
+            return t.join(' ');
+        }
+        ,query:function (flag){
+            page = 1;
+            limit = 10;
+            completed = false;
+            if (flag){
+                $('#search').val('');
+            }
+            $('#terminalList').empty();
+            fn.getOrder();
+        }
+        ,orderPoi:function (poi){
+            window.location.href='./photo_upload.html?orderId='+$('#orderId').val()+"&poiId="+poi.poiId;
+        }
+        ,load:function (){
+            fn.getOrder();
+        }
+        ,home:function(){
+            window.location.href='./operate_order.html';
+        }
+    }
+    fn.load();
+</script>
+</body>

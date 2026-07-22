@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>创视云</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/v2.0_home/css/put_in.css}">
+    <link rel="stylesheet" th:href="@{/v2.0_home/css/public.css}">
+</head>
+
+<body>
+<header id="header">
+    <div class="header">
+        <a href="index.html" class="logo"><img th:src="@{/v2.0_home/images/logo.png}" alt=""></a>
+        <ul class="nav" id="header_nav">
+        </ul>
+        <div class="head_right">
+            <p><img th:src="@{/v2.0_home/images/tel_icon.png}" alt="">官方电话</p>
+            <img th:src="@{/v2.0_home/images/tel.png}" alt="">
+            <a href="/views/home/login.html" class="login">立即登录</a>
+        </div>
+    </div>
+    <div class="phone-nav-wrap">
+        <div class="logo2">
+            <a href="index.html"><img th:src="@{/v2.0_home/images/logo.png}" alt=""></a>
+        </div>
+        <div class="phone-button">
+            <div class="phone-bar"></div>
+            <div class="phone-bar"></div>
+            <div class="phone-bar"></div>
+        </div>
+    </div>
+    <div class="pohone-nav">
+        <ul class="pohone-nav-box"  id="phone_nav">
+        </ul>
+    </div>
+    <div class="pohone-mask"></div>
+</header>
+<div class="banner">
+    <img id="banner_img" alt="" class="block">
+    <img th:src="@{/v2.0_home/images/phone_put_in_banner.png}" alt="" class="none">
+</div>
+<div class="put_in_nav" id="put_in_nav" >
+<!--    <span id="1" class="active">基础介绍</span>-->
+<!--    <span id="2">投放账户</span>-->
+<!--    <span id="3">广告创建</span>-->
+<!--    <span id="4">投放管理</span>-->
+</div>
+<div class="put_in_box" id="put_in_box">
+
+</div>
+<footer id="footer">
+</footer>
+<script th:src="@{/v2.0_home/js/jquery-3.5.1.min.js}"></script>
+<script th:src="@{/v2.0_home/js/public.js}"></script>
+<script th:src="@{/v2.0_home/sc_js/common_banner.js}"></script>
+<script th:src="@{/v2.0_home/sc_js/ad_serving.js}"></script>
+<script>
+    loadTitle();
+</script>
+</body>
+<script>
+
+    function getQueryString(name) {
+        let reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+        let r = window.location.search.substr(1).match(reg);
+        if (r != null) {
+            return decodeURIComponent(r[2]);
+        }
+        return null;
+    }
+    $(function () {
+        var bodyId = getQueryString("?")
+        for (var i = 0; i < $(".put_in_nav span").length; i++) {
+            if ($(".put_in_nav span").eq(i).attr("id") == bodyId) {
+                $(".put_in_nav span").eq(i).addClass("active").siblings().removeClass("active")
+                $(".put_in_box>div").eq(i).addClass("on").siblings().removeClass("on")
+            }
+        }
+        load_banner(3);
+        load_footer_navigation(3);
+        load_footer();
+    })
+</script>
+</html>
+
+

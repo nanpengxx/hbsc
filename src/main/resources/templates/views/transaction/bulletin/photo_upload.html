@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:height="http://www.w3.org/1999/xhtml" lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/views/yitou/css/weui.css}" media="all">
+    <style>
+        html, body {
+            background-color: var(--weui-BG-0);
+            color: var(--weui-FG-0);
+        }
+        body {
+            font-family: -apple-system-font, Helvetica Neue, Helvetica, sans-serif
+        }
+        .div-fixed{
+            position: fixed;
+            right: 10px;
+            bottom: 10px;
+            width: 30px;
+            height: 30px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body ontouchstart>
+<input id = "orderId" type="hidden" th:value="${orderInfo.orderId}"/>
+<input id = "poiId" type="hidden" th:value="${poiId}"/>
+<div class="weui-tab" id = "weuiTab">
+    <div class="weui-tab__panel">
+        <div id="tab1" class="weui_tab_bd_item weui_tab_bd_item_active">
+            <div class="weui-cells__title">请上传设备照片</div>
+            <div class="weui-cells weui-cells_form" >
+                <div class="weui-cell" id="uploader">
+                    <div class="weui-cell__bd">
+                        <div class="weui-uploader">
+                            <div class="weui-uploader__hd">
+                                <p class="weui-uploader__title">设备照片</p>
+                                <div class="weui-uploader__info"><span id="photoCount">0</span>/4</div>
+                            </div>
+                            <div class="weui-uploader__bd">
+                                <ul class="weui-uploader__files" id="uploaderFiles">
+                                </ul>
+                                <div class="weui-uploader__input-box">
+                                    <input id="uploaderInput" class="weui-uploader__input" type="file" accept="image/*" multiple="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 20px">
+                <a class="weui-btn weui-btn_primary" href="javascript:" id = "submitBtn">上传照片</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="weui-footer weui-footer_fixed-bottom" >
+    <p class="weui-footer__text" th:text="${platformProperties.copyright}"></p>
+</div>
+<div class="div-fixed">
+    <img id="back" th:src="@{/bulletin/images/return.png}" style="height: 100%" onclick="fn.back()">
+</div>
+<script type="text/javascript" th:src="@{/views/yitou/js/jquery-1.8.3.min.js}"></script>
+<script type="text/javascript" th:src="@{/views/yitou/js/weui.min.js}"></script>
+<script type="text/javascript">
+    var uuid;
+    var photoCount = 0;
+    var orderId = $('#orderId').val();
+    var poiId = $('#poiId').val();
+
+    var fn = {
+        back:function(){
+            window.location.href="javascript:history.go(-1)";
+        }
+        ,uuid:function (){
+            var s = [];
+            var hexDigits = "0123456789abcdef";
+            for (var i = 0; i < 32; i++) {
+                s[i] = hexDigits.substr(Math.floor(Math.random() * 0x10), 1);
+            }
+            s[14] = "4";
+            s[19] = hexDigits.substr((s[19] & 0x3) | 0x8, 1); // bits 6-7 of the clock_seq_hi_and_reserved to 01
+            s[8] = s[13] = s[18] = s[23];
+            var uuid = s.join("");
+            return uuid;
+        }
+        ,preview:function(e){
+            var target = e.target;
+            while(!target.classList.contains('weui-uploader__file') && target){
+                target = target.parentNode;
+            }
+            if(!target){
+                return;
+            }
+            var url = target.getAttribute('style') || '';
+            if(url){
+                url = url.match(/url\((.*?)\)/)[1].replace(/"/g, '');
+            }
+            var gallery = weui.gallery(url, {
+                onDelete: function(){
+                    weui.confirm('确定删除该照片？', function(){
+                        loading = weui.loading("正在删除");
+                        $.ajax({
+                            url: "../../../transaction/bulletin/file_delete.json",
+                            type: "delete",
+                            data: {id:target.getAttribute('id'),orderId:orderId,poiId:poiId},
+                            success: function (msg) {
+                                loading.hide();
+                                if(msg.code==0){
+                                    target.remove();
+                                    photoCount--;
+                                    $('#photoCount').html(photoCount);
+                                }else{
+                                    weui.topTips(msg.message, {
+                                        duration: 3000,
+                                        callback:function(){ location.reload();}
+                                    });
+                                }
+                            },
+                            error: function (xhr, textstatus, thrown) {
+                                loading.hide();
+                            }
+                        });
+                        gallery.hide();
+                    });
+                }
+            });
+        }
+        ,photoInit:function (){
+            $.ajax({
+                url: "../../../transaction/bulletin/file_list.json",
+                type: "post",
+                data:{orderId:orderId,poiId:poiId},
+                success: function (result) {
+                    var photoList = result.data;
+                    photoCount = photoList.length;
+                    $('#photoCount').html(photoCount)
+                    $.each(photoList,function (i){
+                        $("#uploaderFiles").append(fn.getPhotoContent(photoList[i]));
+                    })
+                }
+            });
+        }
+        ,getPhotoContent:function(data){
+            const t = [];
+            var url = "../../../"+data.filePath;
+            t.push('<li class="weui-uploader__file" id="'+data.id+'" role="img" style="background-image: url('+encodeURI(url)+');">');
+            t.push('</li>');
+            return t.join(' ');
+        }
+        ,submit:function(){
+            loading = weui.loading("正在上传");
+            $.ajax({
+                url: "../../../transaction/bulletin/file_status.json",
+                type: "post",
+                data: {orderId:orderId,poiId,poiId},
+                success: function (result) {
+                    loading.hide();
+                    if(result.code==0){
+                        weui.toast('上传成功', {
+                            duration: 2000
+                        });
+                    }else{
+                        weui.topTips(result.message, {
+                            duration: 3000
+                        });
+                    }
+                },
+                error: function (xhr, textstatus, thrown) {
+                    loading.hide();
+                }
+            });
+        }
+    }
+
+    weui.uploader('#uploader', {
+        url: '../../../transaction/bulletin/file_upload.json',
+        auto: true, //关闭自动上传
+        type: 'file',
+        fileVal: 'file',
+        compress: {
+            compress:false,//不压缩
+            width: 1600,
+            height: 1600,
+            quality: .8
+        },
+        onBeforeQueued: function(files) {
+            if(["image/jpg", "image/jpeg", "image/png", "image/gif"].indexOf(this.type) < 0){
+                weui.alert('请上传图片');
+                return false; // 阻止文件添加
+            }
+            if(this.size > 10 * 1024 * 1024){
+                weui.alert('请上传不超过10M的图片');
+                return false;
+            }
+            if ((photoCount+files.length)>4) {
+                weui.alert('最多只能上传4张设备图片!');
+                return false;
+            }
+        },
+        onBeforeSend: function(data, headers){
+            uuid = fn.uuid();
+            $.extend(data, {id:uuid,orderId:orderId,poiId:poiId});
+            loading = weui.loading("正在上传");
+        },
+        onSuccess: function (ret) {
+            loading.hide();
+            if(ret.code==0){
+                photoCount++;
+                $('#photoCount').html(photoCount);
+                var uploadID = this.id;
+                $("#uploaderFiles li").each(function () {
+                    if ($(this).attr("data-id") == uploadID) {
+                        $(this).attr("id", ret.message);
+                    }
+                });
+            }else{
+                weui.topTips(ret.message, {
+                    duration: 3000,
+                    callback:function(){ location.reload();}
+                });
+            }
+        },
+        onError: function(err){
+            console.log(this, err);
+            loading.hide();
+        }
+    })
+
+    $('#uploaderFiles').on('click', function (e) {
+        fn.preview(e);
+    });
+    $('#submitBtn').on('click', function (e) {
+        fn.submit();
+    });
+    fn.photoInit();
+</script>
+</body>

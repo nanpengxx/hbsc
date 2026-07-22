@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title></title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" th:href="@{/static/favicon.ico}"/>
+    <link rel="stylesheet" th:href="@{/layui-admin/layui/css/layui.css}" media="all">
+    <link rel="stylesheet" th:href="@{/layui-admin/style/admin.css}" media="all">
+</head>
+<body>
+<input id = "applyId" type="hidden" th:value="${applyInfo.id}"/>
+<div class="layui-fluid">
+    <div class="layui-card">
+        <div class="layui-card-header">
+            <span th:text="'开票抬头：' + ${applyInfo.invoiceTitle}"></span>
+            <span th:text="';&nbsp;开票税号：' + ${applyInfo.taxNumber}"></span>
+            <span th:text="';&nbsp;开票金额：' + ${applyInfo.invoiceAmount}"></span>
+            <a id="fieldQuery" href="javascript:" class="layui-a-tips" style="display: none;">更多查询条件</a>
+        </div>
+        <div class="layui-card-body layui-form">
+            <table class="layui-hide" id="record-upload-table" lay-filter="record-upload-table"></table>
+            <script type="text/html" id="record-upload-toolbar">
+                <div class="layui-btn-group">
+                    <button class="layui-btn layui-btn-sm" lay-event="add-toolbar">
+                        <i class="layui-icon">&#xe624;</i>添加
+                    </button>
+                    <button class="layui-btn layui-bg-blue layui-btn-sm" lay-event="edit-toolbar">
+                        <i class="layui-icon">&#xe642;</i>编辑
+                    </button>
+                    <button class="layui-btn layui-btn-danger layui-btn-sm" lay-event="del-toolbar">
+                        <i class="layui-icon">&#xe640;</i>删除
+                    </button>
+                    <button class="layui-btn layui-btn-warm layui-btn-sm" lay-event="refresh-toolbar">
+                        <i class="layui-icon">&#xe669;</i>刷新
+                    </button>
+                </div>
+            </script>
+        </div>
+    </div>
+</div>
+<form class="layui-form layui-from-pane" id="record-upload-form" lay-filter="record-upload-form" action="" style="display: none;width: 400px;">
+    <div class="layui-form-item">
+        <label class="layui-form-label">发票金额</label>
+        <div class="layui-input-block">
+            <input type="hidden" id="id" name="id" class="layui-input">
+            <input type="hidden"  name="applyId" class="layui-input" th:value="${applyInfo.id}">
+            <input type="text" class="layui-input"  onkeyup="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" name="actualAmount" lay-verify="required|number"  >
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">上传发票</label>
+        <div class="layui-input-block">
+            <input type="hidden" name="billPath" id="billPath">
+            <button type="button" id="bill-path-button" class="layui-btn demo-class-accept layui-btn-fluid" lay-options="{accept: 'image'}">
+                <i class="layui-icon layui-icon-upload"></i>
+                上传文件
+            </button>
+        </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+        <input type="button" lay-submit lay-filter="record-upload-submit" id="record-upload-submit" value="确认">
+    </div>
+</form>
+<script type="text/html" id="audit-status-tpl">
+    {{# if(d.auditStatus === '0'){ }}
+    <span class="layui-badge layui-bg-orange">{{'待审'}}</span>
+    {{# }else if(d.auditStatus === '1'){ }}
+    <span class="layui-badge layui-bg-blue">{{'通过'}}</span>
+    {{# }else if(d.auditStatus === '2'){ }}
+    <span class="layui-badge layui-bg-red">{{'拒绝'}}</span>
+    {{# } }}
+</script>
+<script th:src="@{/layui-admin/layui/layui.js}"></script>
+<script th:src="@{/views/module/invoice/invoice_record_upload.js}"></script>
+<script th:src="@{/views/transaction/js/showImg.js}"></script>
+</body>
+</html>
+
+
